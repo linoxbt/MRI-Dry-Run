@@ -10,6 +10,8 @@ Two things come close. MyMRI by Bayer gives timed breath-hold exercises at home,
 
 VIDEO LINK HERE
 
+You can play the recorded session in a browser at [mri-dry-run.netlify.app](https://mri-dry-run.netlify.app). The web page only replays my recorded breathing. Practice with your own webcam needs the desktop app, because the SmartSpectra SDK runs there.
+
 Two tries from the recorded session:
 
 ![Breathing during the scan: ruined](still-ruined.png)

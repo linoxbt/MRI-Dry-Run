@@ -1,0 +1,12 @@
+# The web page is built locally with `npm run build:web` and deployed as static files.
+# Netlify does not build it, because the desktop dependencies (Electron, the SDK) are not needed.
+[build]
+  publish = "dist-web"
+  command = "echo 'Built locally with npm run build:web'"
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "no-referrer"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=()"

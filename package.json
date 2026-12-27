@@ -11,7 +11,8 @@
     "words": "node scripts/check-words.mjs",
     "evidence": "node scripts/evidence.mjs",
     "scorecard": "node scripts/scorecard.mjs",
-    "check": "npm run typecheck && npm test && npm run words && node scripts/scorecard.mjs --check"
+    "check": "npm run typecheck && npm test && npm run words && node scripts/scorecard.mjs --check",
+    "build:web": "vite build --config vite.web.config.ts"
   },
   "dependencies": {
     "@smartspectra/node-sdk": "3.5.0"

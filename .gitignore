@@ -5,3 +5,5 @@ out
 *.mov
 *.webm
 *.m4v
+dist-web
+.netlify

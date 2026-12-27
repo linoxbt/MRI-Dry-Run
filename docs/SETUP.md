@@ -89,6 +89,18 @@ Nothing is saved unless you press **Save this**. A save is one JSON file with th
 | 13 | Your plan does not allow talking detection | Check your plan in the Presage portal. |
 | 14 | The frame rate stayed too low | Add light, close other apps, use a 30 fps camera. |
 
+## The web page
+
+https://mri-dry-run.netlify.app plays the recorded session in a browser. It is the same screens, built with `npm run build:web` (`vite.web.config.ts`). The web build has no SmartSpectra SDK and no API key: `signal.web.ts` stands in for the SDK bridge, so the page offers only "Play a recorded session". It stores nothing, so Save and Delete everything are left out.
+
+To update it, build and upload only the built files. Do not run a Netlify deploy from the repo folder, because it uploads that folder and `.env` holds your key.
+
+```bash
+npm run build:web
+```
+
+Then copy `dist-web` and a `netlify.toml` that publishes it into an empty folder, and deploy from there.
+
 ## Checks and proofs
 
 ```bash

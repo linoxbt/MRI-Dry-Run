@@ -180,6 +180,17 @@ function drawLine() {
 }
 
 // ---------- screens ----------
+// The web page (Netlify) has no Electron bridge: it can only play the recorded session,
+// and it stores nothing, so Save and Delete everything are left out there.
+const WEB = !("dryrun" in window);
+const keepButtons = (): Btn[] =>
+  WEB
+    ? []
+    : [
+        { label: "Save this", go: save },
+        { label: "Delete everything", go: deleteAll },
+      ];
+
 // Numbered section labels, like an imaging suite's signage. Words in the title stay as the spec wrote them.
 const EYEBROW: Record<State, string> = {
   welcome: "00 \u00b7 Practice",
@@ -266,6 +277,17 @@ function welcome() {
   $("banner").hidden = true;
   setStatus("stopped");
   drawPicture($("pic"), clean); // the invented picture with no movement at all
+  if (WEB) {
+    screen({
+      say: "Practise the breath-hold before your scan.",
+      sub: "This web page plays a recorded session. Practice with your own webcam needs the desktop app.",
+      view: "pic",
+      buttons: [
+        { label: "Play a recorded session", primary: true, go: startRecorded },
+      ],
+    });
+    return;
+  }
   screen({
     say: "Practise the breath-hold before your scan.",
     sub: "Use your webcam, or play a recorded session if you have no SmartSpectra key.",
@@ -542,8 +564,7 @@ function result() {
       ...(tries.length >= 2
         ? [{ label: "Compare tries", go: () => go("compare") }]
         : []),
-      { label: "Save this", go: save },
-      { label: "Delete everything", go: deleteAll },
+      ...keepButtons(),
     ],
   });
 }
@@ -564,8 +585,7 @@ function compare() {
     view: "compare",
     buttons: [
       { label: "Try again", primary: true, go: () => go("ready") },
-      { label: "Save this", go: save },
-      { label: "Delete everything", go: deleteAll },
+      ...keepButtons(),
     ],
   });
 }
