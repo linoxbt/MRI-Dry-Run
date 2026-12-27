@@ -1,0 +1,9 @@
+claim: T2
+command: npx tsx scripts/gate.ts evidence/sessions/g1-video-2026-12-27T15-04-57-858Z.json
+at: 2026-12-27T15:06:47.177Z
+commit: f85ecc1 (uncommitted changes)
+exit: 1
+---
+chest: no usable breathing (0 breaths found)
+belly: no usable breathing (0 breaths found)
+RESULT: none: 0 of 3 holds sharp, 0 of 3 breathing runs ruined

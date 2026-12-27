@@ -1,0 +1,26 @@
+{
+  "runs": [
+    {
+      "id": "T2",
+      "status": "FAIL",
+      "result": "none: 0 of 3 holds sharp, 0 of 3 breathing runs ruined",
+      "file": "evidence/T2/2026-12-27T15-06-47-177Z.txt",
+      "command": "npx tsx scripts/gate.ts evidence/sessions/g1-video-2026-12-27T15-04-57-858Z.json",
+      "at": "2026-12-27T15:06:47.177Z",
+      "commit": "f85ecc1",
+      "dirty": true,
+      "sha256": "c6a9aa8d5fcee04fef70f958abe825f875db655f638fc9888afed09ab709d648"
+    },
+    {
+      "id": "T2",
+      "status": "FAIL",
+      "result": "none: 0 of 3 holds sharp, 0 of 3 breathing runs ruined",
+      "file": "evidence/T2/2026-12-27T15-06-48-034Z.txt",
+      "command": "npx tsx scripts/gate.ts evidence/sessions/g1-video-2026-12-27T15-06-39-904Z.json",
+      "at": "2026-12-27T15:06:48.034Z",
+      "commit": "f85ecc1",
+      "dirty": true,
+      "sha256": "d491b7ae4a5336dab734f177385547b300f9b09fd5ec0ffe169880eb6317e08e"
+    }
+  ]
+}
