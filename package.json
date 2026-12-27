@@ -1,0 +1,30 @@
+{
+  "name": "mri-dry-run",
+  "version": "0.1.0",
+  "private": true,
+  "main": "out/main/index.js",
+  "scripts": {
+    "dev": "electron-vite dev",
+    "build": "electron-vite build",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "words": "node scripts/check-words.mjs",
+    "evidence": "node scripts/evidence.mjs",
+    "scorecard": "node scripts/scorecard.mjs",
+    "check": "npm run typecheck && npm test && npm run words && node scripts/scorecard.mjs --check"
+  },
+  "dependencies": {
+    "@smartspectra/node-sdk": "3.5.0"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.8",
+    "electron": "45.8.2",
+    "electron-vite": "6.0.0",
+    "playwright": "1.66.1",
+    "prettier": "3.10.3",
+    "tsx": "4.23.16",
+    "typescript": "7.1.2",
+    "vite": "8.4.6",
+    "vitest": "5.1.2"
+  }
+}

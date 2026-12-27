@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>MRI Dry Run</title>
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline';
+        media-src 'self' blob: mediastream:"
+    />
+  </head>
+  <body>
+    <video id="cam" autoplay muted playsinline></video>
+    <pre id="log"></pre>
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>

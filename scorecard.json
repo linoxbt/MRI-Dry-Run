@@ -1,0 +1,78 @@
+{
+  "name": "MRI Dry Run",
+  "line": "Practise the breath-hold before the scan. Breathe, and the picture smears. Hold, and it comes out sharp.",
+  "video": "",
+  "groups": [
+    {
+      "name": "Use of the technology",
+      "rows": [
+        [
+          "T1",
+          "Live breathing from SmartSpectra drives the picture",
+          "25 or more samples a second for 60 s"
+        ],
+        [
+          "T2",
+          "The camera can tell a hold from breathing",
+          "2 of 3 holds score 0.80 or more, 3 of 3 breathing runs score under 0.55"
+        ],
+        ["T3", "The picture keeps up with the person", "each rebuild under 16 ms"],
+        ["T4", "The scan maths is tested", "all tests pass"],
+        ["T5", "Delay from chest to screen", "median under 1 s"]
+      ]
+    },
+    {
+      "name": "Usability",
+      "rows": [
+        ["U1", "A first-time user finishes alone", "3 of 3 people, under 4 minutes"],
+        ["U2", "It says when it cannot read you", "5 of 5 blocked views end the try within 2 s"],
+        ["U3", "It works from the keyboard", "full run, no mouse"],
+        ["U4", "Text is readable", "contrast 7:1 or better"]
+      ]
+    },
+    {
+      "name": "Originality",
+      "rows": [
+        [
+          "O1",
+          "No other entry under the tag does this",
+          "titles and descriptions checked on the day"
+        ],
+        ["O2", "Closest product compared", "MyMRI listing checked and dated"]
+      ]
+    },
+    {
+      "name": "Consent and data",
+      "rows": [
+        ["P1", "The camera stays off until you agree", "0 camera requests before consent"],
+        ["P2", "SDK telemetry is off", "flag set and asserted in a test"],
+        ["P3", "No video is saved", "0 video files after a full run"],
+        ["P4", "Delete removes everything", "0 files left"]
+      ]
+    },
+    {
+      "name": "Contest rules",
+      "rows": [
+        ["R1", "Every entry requirement is met", "all items on the checklist"],
+        ["W1", "Plain writing", "0 banned words"]
+      ]
+    }
+  ],
+  "run": [
+    "git clone https://github.com/linoxbt/mri-dry-run && cd mri-dry-run",
+    "npm install",
+    "cp .env.example .env   # add your Presage API key",
+    "npm run dev"
+  ],
+  "runNote": [
+    "No key? Choose \"Play a recorded session\" on the first screen.",
+    "It is labelled as recorded the whole time.",
+    "Full setup: [docs/SETUP.md](docs/SETUP.md)."
+  ],
+  "limits": [
+    "Whether practice here changes a real scan. Nobody has tested that.",
+    "People lying down. You practise sitting up.",
+    "Dark or striped clothing, which the SDK docs say to avoid.",
+    "Anyone other than healthy adults."
+  ]
+}

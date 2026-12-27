@@ -1,0 +1,36 @@
+{
+  "words": [
+    "revolutionary", "revolutionize", "revolutionise", "groundbreaking", "game-changing",
+    "game changer", "cutting-edge", "state-of-the-art", "next-generation", "next-gen",
+    "innovative", "innovation", "disruptive", "transformative", "seamless", "seamlessly",
+    "effortless", "effortlessly", "frictionless", "intuitive", "robust", "powerful",
+    "comprehensive", "holistic", "leverage", "leveraging", "utilize", "utilizing", "harness",
+    "harnessing", "unlock", "unleash", "empower", "empowering", "elevate", "supercharge",
+    "streamline", "foster", "bolster", "facilitate", "delve", "embark", "underscore",
+    "showcase", "pivotal", "crucial", "paramount", "meticulous", "meticulously", "tapestry",
+    "testament", "realm", "landscape", "ecosystem", "paradigm", "synergy", "journey", "bespoke",
+    "world-class", "best-in-class", "turnkey", "plethora", "myriad", "moreover", "furthermore",
+    "additionally", "notably"
+  ],
+  "phrases": [
+    "in today's world", "in the world of", "at its core", "dive in", "deep dive",
+    "look no further", "whether you're", "it's worth noting", "it is important to note",
+    "in conclusion", "say goodbye to", "take it to the next level", "the power of",
+    "not just a", "more than just", "designed to help you", "peace of mind"
+  ],
+  "claims": [
+    "diagnose", "diagnosis", "diagnostic", "treatment", "cure", "clinical-grade",
+    "medical-grade", "clinically proven", "fda", "guaranteed", "prevents repeat",
+    "reduces repeat", "improves your scan", "better scan results", "100% accurate"
+  ],
+  "characters": [
+    "\u2014", "!"
+  ],
+  "allow": [
+    "no diagnosis or treatment claims", "not for medical diagnosis or treatment",
+    "does not diagnose or treat"
+  ],
+  "scan": [
+    "README.md", "docs", "post", "src/renderer", "scorecard.json"
+  ]
+}
