@@ -1,5 +1,5 @@
 import { app, BrowserWindow, ipcMain, session } from 'electron';
-import { existsSync } from 'node:fs';
+import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { bindSmartSpectraIpc } from '@smartspectra/node-sdk/main';
 
@@ -15,6 +15,17 @@ app.whenReady().then(() => {
     cb(permission === 'media' && own);
   });
   ipcMain.handle('key:get', () => process.env.SMARTSPECTRA_API_KEY ?? '');
+  // The G1 recorder saves each raw session under its own name, so no attempt is ever overwritten.
+  // A fake-camera plumbing run is made-up data: it goes to out/, never to evidence/.
+  ipcMain.handle('session:save', (_e, json: string, madeUp: boolean) => {
+    JSON.parse(json);
+    const dir = madeUp ? join('out', 'made-up-sessions') : join('evidence', 'sessions');
+    mkdirSync(dir, { recursive: true });
+    const stamp = new Date().toISOString().replace(/[:.]/g, '-');
+    const file = join(dir, `${madeUp ? 'made-up-' : ''}g1-${stamp}.json`);
+    writeFileSync(file, json + '\n', { flag: 'wx' });
+    return file;
+  });
   const win = new BrowserWindow({
     width: 1280,
     height: 800,
@@ -26,7 +37,10 @@ app.whenReady().then(() => {
     },
   });
   bindSmartSpectraIpc(win);
-  if (process.env.ELECTRON_RENDERER_URL) win.loadURL(process.env.ELECTRON_RENDERER_URL);
-  else win.loadFile(join(__dirname, '../renderer/index.html'));
+  // --made-up runs the recorder on a fake camera with short phases, to test the plumbing.
+  const hash = process.argv.includes('--made-up') ? 'made-up' : '';
+  if (process.env.ELECTRON_RENDERER_URL)
+    win.loadURL(process.env.ELECTRON_RENDERER_URL + (hash ? '#' + hash : ''));
+  else win.loadFile(join(__dirname, '../renderer/index.html'), { hash });
 });
 app.on('window-all-closed', () => app.quit());
