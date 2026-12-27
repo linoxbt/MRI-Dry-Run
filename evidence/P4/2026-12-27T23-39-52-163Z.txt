@@ -1,0 +1,12 @@
+claim: P4
+command: xvfb-run -a -s "-screen 0 1280x800x24" node scripts/ui-proof.cjs p4
+at: 2026-12-27T23:39:52.163Z
+commit: 3378a8e
+exit: 0
+---
+try: Ruined. You held for 1 of 15 seconds.
+Saved in the app folder: try-2026-12-27T23-40-48-525Z.json
+Deleted 2 saved files and cleared this session.
+saved files before Delete everything: 2
+saved files after: 0
+RESULT: 0 files left after Delete everything (2 before)

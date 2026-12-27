@@ -20,6 +20,6 @@ Rerun any proof with `npm run evidence -- <ID> "<command>"`. Failed runs stay; t
 - P3: `xvfb-run -a -s "-screen 0 1280x800x24" node scripts/ui-proof.cjs p3`
 - P4: `xvfb-run -a -s "-screen 0 1280x800x24" node scripts/ui-proof.cjs p4`
 - R1: not run yet
-- W1: `npm run words`
+- W1: `node scripts/check-words.mjs`
 
 sessions/ holds raw breathing recordings of Lino. notes/ holds what Lino saw, in his words.

@@ -57,7 +57,7 @@ Accessibility or Wellbeing.
 
 It is for people with an MRI booked who want a private place to practise the hold. In one study of 126 patients, nurses checked practice holds by watching and feeling the belly. This lets you practise alone.
 
-Text is large, with contrast of at least 7.9 to 1. Every voice line is also on screen, and the hold has a countdown. The whole run works from the keyboard. Scanner noise starts at 30% with mute and volume on screen before it plays. Results are three plain words and the seconds you held. There are no streaks, badges or rankings.
+Text is large, with contrast of at least 7.5 to 1. Every voice line is also on screen, and the hold has a countdown. The whole run works from the keyboard. Scanner noise starts at 30% with mute and volume on screen before it plays. Results are three plain words and the seconds you held. There are no streaks, badges or rankings.
 
 ## Consent and Data Handling
 

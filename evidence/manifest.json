@@ -230,6 +230,72 @@
       "commit": "3f46721",
       "dirty": true,
       "sha256": "5ebf3b91498cf4588253dbf994932ec6c171d2ae6a58a075aebbd18d8e7bb88d"
+    },
+    {
+      "id": "U4",
+      "status": "PASS",
+      "result": "lowest 7.5:1 across 14 text pairings",
+      "file": "evidence/U4/2026-12-27T23-37-28-673Z.txt",
+      "command": "node scripts/contrast.mjs",
+      "at": "2026-12-27T23:37:28.673Z",
+      "commit": "3378a8e",
+      "dirty": false,
+      "sha256": "5fe101675da2e6e734d34f5cdbbb0de87b1d0c3688dc9363f2d335158ad7ae95"
+    },
+    {
+      "id": "P1",
+      "status": "PASS",
+      "result": "0 camera requests before consent, 1 after",
+      "file": "evidence/P1/2026-12-27T23-37-28-844Z.txt",
+      "command": "xvfb-run -a -s \"-screen 0 1280x800x24\" node scripts/ui-proof.cjs p1",
+      "at": "2026-12-27T23:37:28.844Z",
+      "commit": "3378a8e",
+      "dirty": false,
+      "sha256": "a80bfe05da947f0a3e5b90d4c76a621c727ba7197ad6a335fd605fcbe058e6c8"
+    },
+    {
+      "id": "U3",
+      "status": "PASS",
+      "result": "recorded session to compare screen with keys only",
+      "file": "evidence/U3/2026-12-27T23-37-39-957Z.txt",
+      "command": "xvfb-run -a -s \"-screen 0 1280x800x24\" node scripts/ui-proof.cjs u3",
+      "at": "2026-12-27T23:37:39.957Z",
+      "commit": "3378a8e",
+      "dirty": false,
+      "sha256": "6a3e562da6f2d9f4378980df9812e0a10729f732fb0e6c19b60a34cb5b368bbd"
+    },
+    {
+      "id": "P3",
+      "status": "PASS",
+      "result": "0 video files in the app folder after a full run (66 files checked)",
+      "file": "evidence/P3/2026-12-27T23-38-56-097Z.txt",
+      "command": "xvfb-run -a -s \"-screen 0 1280x800x24\" node scripts/ui-proof.cjs p3",
+      "at": "2026-12-27T23:38:56.097Z",
+      "commit": "3378a8e",
+      "dirty": false,
+      "sha256": "42a19df4fa40c959ae7b899b8ac6adffe19bec47d182b6069de27f4f99a9d1b4"
+    },
+    {
+      "id": "P4",
+      "status": "PASS",
+      "result": "0 files left after Delete everything (2 before)",
+      "file": "evidence/P4/2026-12-27T23-39-52-163Z.txt",
+      "command": "xvfb-run -a -s \"-screen 0 1280x800x24\" node scripts/ui-proof.cjs p4",
+      "at": "2026-12-27T23:39:52.163Z",
+      "commit": "3378a8e",
+      "dirty": false,
+      "sha256": "33a3aca09e592dc46b2525ab049233a92fbd6dbb5600ecd14bbe17b77228e0f2"
+    },
+    {
+      "id": "W1",
+      "status": "PASS",
+      "result": "passed",
+      "file": "evidence/W1/2026-12-27T23-40-48-765Z.txt",
+      "command": "node scripts/check-words.mjs",
+      "at": "2026-12-27T23:40:48.765Z",
+      "commit": "3378a8e",
+      "dirty": false,
+      "sha256": "31151f640e8a672b8543a7263a26798790ef6032f9d7abcba2cb8822571ac1c3"
     }
   ]
 }
