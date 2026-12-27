@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>G1 hold test cues</title>
+<meta name="claude:search" content="A cue timer for a breath-hold test. Press Start and it beeps and speaks each step on a fixed schedule: settle, breathe normally, breathe in, breathe out, hold, rest, three rounds. A large dark countdown screen with the current instruction and a progress bar.">
+<style>
+:root{color-scheme:dark;--bg:#0A0D10;--panel:#12181D;--ink:#EAF0F2;--muted:#A9B8BE;--teal:#3FE0C5;--gold:#FFC857;--coral:#FF9B85}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+main{max-width:900px;margin:0 auto;padding:24px 16px 48px}
+h1{font-size:22px;margin:0 0 4px;color:var(--muted);font-weight:600}
+#say{font-size:clamp(36px,8vw,64px);line-height:1.05;margin:24px 0 8px;min-height:2.2em}
+#clock{font:600 clamp(48px,14vw,120px)/1 "JetBrains Mono",ui-monospace,monospace;margin:0}
+#bar{height:10px;background:var(--panel);margin:24px 0}
+#fill{height:100%;width:0;background:var(--teal)}
+#total{font:15px ui-monospace,monospace;color:var(--muted)}
+button{font:600 20px Inter,system-ui,sans-serif;min-height:56px;padding:0 28px;border:0;background:var(--teal);color:#0A0D10;cursor:pointer}
+button.alt{background:transparent;color:var(--ink);border:1px solid var(--muted)}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+ol{padding-left:22px;color:var(--muted)}li{margin:6px 0}
+.row{display:flex;gap:12px;flex-wrap:wrap;margin:16px 0}
+[data-kind=hold] #say{color:var(--teal)}[data-kind=cue] #say{color:var(--gold)}
+@media(prefers-reduced-motion:reduce){#fill{transition:none}}
+</style>
+</head>
+<body>
+<main>
+<h1>MRI Dry Run, gate G1: hold test cues</h1>
+<p id="say">Set up, then press Start.</p>
+<p id="clock">4:17</p>
+<div id="bar"><div id="fill"></div></div>
+<p id="total">Total 4 min 17 s. Three holds of 16 s.</p>
+<div class="row"><button id="go">Start</button><button id="stop" class="alt">Stop</button></div>
+<ol id="setup">
+<li>Prop the phone on a table, front camera, about one metre away. Your upper chest and waist in view.</li>
+<li>Plain, light top. A lamp in front of you, not behind.</li>
+<li>Put this screen near the phone with the sound up, so the beeps are on the recording.</li>
+<li>Start the phone recording first, then press Start here.</li>
+<li>Do not talk until it says Done. Then stop the recording.</li>
+</ol>
+</main>
+<script type="application/json" id="schedule">
+{
+ "version": 1,
+ "toneHz": 1500,
+ "steps": [
+  {
+   "t": 0,
+   "kind": "sync",
+   "secs": 5,
+   "beep": 1.0,
+   "say": "Get ready. Sit still. Do not talk.",
+   "voice": "Get ready."
+  },
+  {
+   "t": 5,
+   "kind": "settleIn",
+   "secs": 45,
+   "beep": 0.25,
+   "say": "Breathe normally.",
+   "voice": "Breathe normally."
+  },
+  {
+   "t": 50,
+   "kind": "breathing",
+   "secs": 16,
+   "beep": 0.25,
+   "say": "Round 1 of 3. Breathe normally.",
+   "voice": "Breathe normally."
+  },
+  {
+   "t": 66,
+   "kind": "cue",
+   "secs": 2.5,
+   "beep": 0.25,
+   "say": "Breathe in.",
+   "voice": "Breathe in."
+  },
+  {
+   "t": 68.5,
+   "kind": "cue",
+   "secs": 2.5,
+   "beep": 0.25,
+   "say": "Breathe out.",
+   "voice": "Breathe out."
+  },
+  {
+   "t": 71,
+   "kind": "hold",
+   "secs": 16,
+   "beep": 0.25,
+   "say": "Hold. Stay still.",
+   "voice": "Hold."
+  },
+  {
+   "t": 87,
+   "kind": "rest",
+   "secs": 45,
+   "beep": 0.25,
+   "say": "Rest. Breathe normally.",
+   "voice": "Breathe normally."
+  },
+  {
+   "t": 132,
+   "kind": "breathing",
+   "secs": 16,
+   "beep": 0.25,
+   "say": "Round 2 of 3. Breathe normally.",
+   "voice": "Breathe normally."
+  },
+  {
+   "t": 148,
+   "kind": "cue",
+   "secs": 2.5,
+   "beep": 0.25,
+   "say": "Breathe in.",
+   "voice": "Breathe in."
+  },
+  {
+   "t": 150.5,
+   "kind": "cue",
+   "secs": 2.5,
+   "beep": 0.25,
+   "say": "Breathe out.",
+   "voice": "Breathe out."
+  },
+  {
+   "t": 153,
+   "kind": "hold",
+   "secs": 16,
+   "beep": 0.25,
+   "say": "Hold. Stay still.",
+   "voice": "Hold."
+  },
+  {
+   "t": 169,
+   "kind": "rest",
+   "secs": 45,
+   "beep": 0.25,
+   "say": "Rest. Breathe normally.",
+   "voice": "Breathe normally."
+  },
+  {
+   "t": 214,
+   "kind": "breathing",
+   "secs": 16,
+   "beep": 0.25,
+   "say": "Round 3 of 3. Breathe normally.",
+   "voice": "Breathe normally."
+  },
+  {
+   "t": 230,
+   "kind": "cue",
+   "secs": 2.5,
+   "beep": 0.25,
+   "say": "Breathe in.",
+   "voice": "Breathe in."
+  },
+  {
+   "t": 232.5,
+   "kind": "cue",
+   "secs": 2.5,
+   "beep": 0.25,
+   "say": "Breathe out.",
+   "voice": "Breathe out."
+  },
+  {
+   "t": 235,
+   "kind": "hold",
+   "secs": 16,
+   "beep": 0.25,
+   "say": "Hold. Stay still.",
+   "voice": "Hold."
+  },
+  {
+   "t": 251,
+   "kind": "end",
+   "secs": 6,
+   "beep": 0.25,
+   "say": "Done. Breathe normally. Stop the recording.",
+   "voice": "Done. Breathe normally."
+  }
+ ]
+}
+</script>
+<script>
+{
+const S = JSON.parse(document.getElementById('schedule').textContent);
+const steps = S.steps;
+const end = steps.at(-1).t + steps.at(-1).secs;
+const $ = (i) => document.getElementById(i);
+const fmt = (s) => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+let ctx = null, t0 = 0, timer = 0, spoken = -1, lock = null;
+const beep = (at, secs) => {
+  const o = ctx.createOscillator(), g = ctx.createGain();
+  o.frequency.value = S.toneHz;
+  g.gain.setValueAtTime(0, at);
+  g.gain.linearRampToValueAtTime(0.6, at + 0.01);
+  g.gain.setValueAtTime(0.6, at + secs - 0.01);
+  g.gain.linearRampToValueAtTime(0, at + secs);
+  o.connect(g).connect(ctx.destination);
+  o.start(at); o.stop(at + secs + 0.02);
+};
+const speak = (text) => {
+  try { speechSynthesis.cancel(); speechSynthesis.speak(new SpeechSynthesisUtterance(text)); } catch {}
+};
+const tick = () => {
+  const now = ctx.currentTime - t0;
+  if (now >= end) { stop(); $('say').textContent = 'Done. Stop the recording.'; return; }
+  let i = steps.length - 1;
+  while (i > 0 && steps[i].t > now) i--;
+  const s = steps[i];
+  if (now >= 0 && i > spoken) {
+    spoken = i;
+    document.body.dataset.kind = s.kind;
+    $('say').textContent = s.say;
+    // Speak just after the beep, so the beep stays clean on the recording.
+    setTimeout(() => speak(s.voice), (s.beep + 0.1) * 1000);
+  }
+  $('clock').textContent = now < 0 ? 'Get ready' : fmt(Math.max(0, s.t + s.secs - now));
+  $('fill').style.width = (Math.max(0, now) / end * 100) + '%';
+  $('total').textContent = 'Elapsed ' + fmt(Math.max(0, now)) + ' of ' + fmt(end);
+};
+function stop() {
+  clearInterval(timer);
+  if (ctx) ctx.close();
+  ctx = null;
+  try { speechSynthesis.cancel(); } catch {}
+  try { lock && lock.release(); } catch {}
+  $('go').disabled = false;
+}
+$('go').addEventListener('click', async () => {
+  if (ctx) return;
+  try {
+    ctx = new AudioContext();
+    await ctx.resume();
+  } catch { $('say').textContent = 'This browser will not play sound. Try another browser.'; return; }
+  try { lock = await navigator.wakeLock.request('screen'); } catch {}
+  // Every beep is scheduled on the audio clock up front, so the timing on the recording is exact.
+  t0 = ctx.currentTime + 1;
+  for (const s of steps) beep(t0 + s.t, s.beep);
+  spoken = -1;
+  $('go').disabled = true;
+  timer = setInterval(tick, 100);
+  tick();
+});
+$('stop').addEventListener('click', () => { stop(); $('say').textContent = 'Stopped. Press Start to begin again.'; });
+}
+</script>
+</body>
+</html>
