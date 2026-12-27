@@ -46,6 +46,10 @@ Practise the breath-hold before the scan. Breathe, and the picture smears. Hold,
 | R1 | Every entry requirement is met | all items on the checklist | not measured yet | NOT RUN | none |
 | W1 | Plain writing | 0 banned words | not measured yet | NOT RUN | none |
 
+## Notes on the rows
+
+**T2.** What the tests showed. Every number here is in the T2 proof files. Breathing smeared the picture every time: 9 of 9 breathing runs with a signal scored under 0.55, across three recordings. Holds did not come out sharp: 1 of 8 scored holds reached 0.80, on a compressed copy of one recording. The full-quality file of that same recording scored 0.65 on that hold. All runs so far are phone videos played through SmartSpectra on a cloud machine, with talking detection off. No live webcam run yet. This row stays open for one, and a new run is added next to these, not over them.
+
 ## Run it
 
 ```bash
