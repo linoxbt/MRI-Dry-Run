@@ -16,16 +16,19 @@ const ratio = (a, b) => {
 // Every place text sits on a colour in the page: [text, background, where].
 const pairs = [
   ['ink', 'bg', 'headings and body text'],
-  ['ink', 'panel', 'button labels, consent text'],
-  ['muted', 'bg', 'status line, notes, footer'],
-  ['muted', 'panel', 'text inside panels'],
-  ['teal', 'bg', 'holding, sharp'],
+  ['ink', 'panel', 'text on navy'],
+  ['muted', 'bg', 'status line, notes, labels, footer'],
+  ['muted', 'panel', 'muted text on navy'],
+  ['teal', 'bg', 'holding, sharp, section labels'],
   ['gold', 'bg', 'breath seen, some blur'],
   ['coral', 'bg', 'ruined, unreadable, errors'],
   ['teal', 'panel', 'chosen option label'],
-  ['bg', 'ink', 'main button label'],
-  ['teal', 'bg', 'section labels and readout names'],
+  ['panel', 'ink', 'main button label'],
   ['bg', 'coral', 'RECORDED SESSION banner'],
+  ['paperink', 'paper', 'consent text'],
+  ['papermuted', 'paper', 'consent notes'],
+  ['paperaccent', 'paper', 'consent numbers and label'],
+  ['paper', 'paperink', 'consent main button label'],
 ];
 let low = Infinity;
 for (const [fg, bg, where] of pairs) {

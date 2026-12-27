@@ -213,17 +213,70 @@ interface Btn {
   disabled?: boolean;
   id?: string;
 }
+// Headlines are two-tone, as in VitalScan: the words after `accent` take a second colour.
+// Without `accent`, a two-sentence line is split after its first sentence.
+function sayTwoTone(
+  text: string,
+  cls: string,
+  accent?: string,
+  accentCls = "dim",
+) {
+  const el = $("say");
+  el.className = "";
+  let i = accent ? text.indexOf(accent) : -1;
+  if (i < 0 && !accent) {
+    const m = /\. (?=\S)/.exec(text);
+    i = m ? m.index + 2 : -1;
+  }
+  if (i <= 0) {
+    el.textContent = text;
+    el.className = cls;
+    return;
+  }
+  const a = document.createElement("span");
+  a.className = cls;
+  a.textContent = text.slice(0, i);
+  const b = document.createElement("span");
+  b.className = accentCls;
+  b.textContent = text.slice(i);
+  el.replaceChildren(a, b);
+}
+
+function setProgress(frac: number) {
+  $("progress").style.width = `${Math.round(frac * 100)}%`;
+  $("sweep").style.top = `${Math.round(frac * 338)}px`;
+}
+
 function screen(o: {
   say: string;
   sub?: string;
   cls?: string;
+  accent?: string;
+  accentCls?: string;
   view?: "pic" | "cam" | "compare" | "none";
   buttons?: Btn[];
   extra?: HTMLElement | null;
 }) {
-  $("eyebrow").textContent = EYEBROW[state];
-  $("say").textContent = o.say;
-  $("say").className = o.cls ?? "";
+  const label = EYEBROW[state];
+  const step = /^(\d\d) /.exec(label)?.[1];
+  $("eyebrow").replaceChildren(label);
+  if (step && step !== "00") {
+    const pg = document.createElement("span");
+    pg.className = "pager";
+    pg.textContent = `${step} / 08`;
+    $("eyebrow").append(pg);
+  }
+  document.querySelector("#instrument .chooser")?.remove();
+  sayTwoTone(o.say, o.cls ?? "", o.accent, o.accentCls);
+  const body = document.body.classList;
+  body.toggle("hero", state === "welcome");
+  body.toggle("light", state === "consent");
+  body.toggle("scanning", state === "scanning");
+  setProgress(state === "result" ? 1 : 0);
+  const stage = $("stage");
+  stage.classList.remove("enter");
+  void stage.offsetWidth; // restart the rise-in for the new screen
+  stage.classList.add("enter");
   $("sub").textContent = o.sub ?? "";
   $("clock").textContent = "";
   const box = $("controls");
@@ -276,12 +329,13 @@ function welcome() {
   source = null;
   $("banner").hidden = true;
   setStatus("stopped");
-  drawPicture($("pic"), clean); // the invented picture with no movement at all
+  drawPicture($("heroPic"), clean); // the invented picture with no movement at all
   if (WEB) {
     screen({
       say: "Practise the breath-hold before your scan.",
+      accent: "before your scan.",
+      accentCls: "accent",
       sub: "This web page plays a recorded session. Practice with your own webcam needs the desktop app.",
-      view: "pic",
       buttons: [
         { label: "Play a recorded session", primary: true, go: startRecorded },
       ],
@@ -290,8 +344,9 @@ function welcome() {
   }
   screen({
     say: "Practise the breath-hold before your scan.",
+    accent: "before your scan.",
+    accentCls: "accent",
     sub: "Use your webcam, or play a recorded session if you have no SmartSpectra key.",
-    view: "pic",
     buttons: [
       { label: "Start", primary: true, go: () => go("consent") },
       { label: "Play a recorded session", go: startRecorded },
@@ -303,17 +358,21 @@ function consent() {
   const box = document.createElement("div");
   box.className = "consent";
   box.innerHTML = `
-    <h2>Before we turn on the camera</h2>
-    <p>MRI Dry Run watches your chest to see if you are breathing or holding.</p>
-    <ul>
-      <li>The picture you will see is invented. It is not a scan of you.</li>
-      <li>Breathing is worked out on this computer. We do not save video.</li>
-      <li>Presage makes the camera software. It gets key, device and usage checks over the internet. We turned its optional usage reports off.</li>
-      <li>Nothing is saved unless you press Save. Delete everything removes it.</li>
-    </ul>
-    <p>This is practice only. It does not diagnose or treat anything, and it cannot tell you how your real scan will go. Follow your clinic\u2019s instructions.</p>
-    <p>Skip this if you have a heart or lung condition, are pregnant, or have been told not to hold your breath. Stop if you feel dizzy.</p>
-    <label><input type="checkbox" id="agree" /> I am the person in front of the camera, and I agree.</label>`;
+    <div class="left">
+      <h2>Before we turn on the camera</h2>
+      <p class="intro">MRI Dry Run watches your chest to see if you are breathing or holding.</p>
+      <label><input type="checkbox" id="agree" /> I am the person in front of the camera, and I agree.</label>
+    </div>
+    <div class="right">
+      <ol>
+        <li>The picture you will see is invented. It is not a scan of you.</li>
+        <li>Breathing is worked out on this computer. We do not save video.</li>
+        <li>Presage makes the camera software. It gets key, device and usage checks over the internet. We turned its optional usage reports off.</li>
+        <li>Nothing is saved unless you press Save. Delete everything removes it.</li>
+      </ol>
+      <p class="note">This is practice only. It does not diagnose or treat anything, and it cannot tell you how your real scan will go. Follow your clinic\u2019s instructions.</p>
+      <p class="note">Skip this if you have a heart or lung condition, are pregnant, or have been told not to hold your breath. Stop if you feel dizzy.</p>
+    </div>`;
   screen({
     say: "",
     extra: box,
@@ -328,6 +387,8 @@ function consent() {
       { label: "Not now", go: () => go("welcome") },
     ],
   });
+  // The buttons sit under the tick box, in the left column of the paper section.
+  box.querySelector(".left")!.append($("controls").querySelector(".row")!);
   $<HTMLInputElement>("agree").addEventListener("change", (e) => {
     $<HTMLButtonElement>("camOn").disabled = !(e.target as HTMLInputElement)
       .checked;
@@ -408,6 +469,7 @@ function warmupTick() {
 function ready() {
   if (source instanceof RecordedSource) source.pause();
   const box = document.createElement("div");
+  box.className = "chooser";
   const recorded = source?.recorded;
   const lengths = recorded ? [10, 15] : [10, 15, 20];
   if (!lengths.includes(holdSeconds)) holdSeconds = 15;
@@ -462,6 +524,8 @@ function ready() {
         : []),
     ],
   });
+  // The choosers sit in the right-hand column, above the readout, so the screen fits.
+  $("instrument").prepend(box);
 }
 
 function startScan() {
@@ -502,7 +566,10 @@ function scanTick() {
   const t = now();
   const left = Math.max(0, run.t0 + run.holdSeconds - t);
   $("clock").textContent = `${Math.ceil(left)} seconds`;
-  if (tick % 3 === 0) drawPicture($("pic"), run.picture());
+  if (tick % 3 === 0) {
+    drawPicture($("pic"), run.picture());
+    setProgress(run.linesDone / N);
+  }
   const breathing = run.breathing;
   $("say").textContent = breathing
     ? "You breathed. Hold again now."
@@ -557,6 +624,8 @@ function result() {
   screen({
     say: resultWords(t),
     cls: VERDICT_CLASS[t.verdict],
+    accent: resultWords(t).slice(VERDICT_WORDS[t.verdict].length + 2),
+    accentCls: "ink",
     sub: t.recorded ? `Recorded try: ${t.recorded}.` : "Breathe normally.",
     view: "pic",
     buttons: [
@@ -645,18 +714,7 @@ async function deleteAll() {
 function readout() {
   const el = $("readout");
   if (state === "welcome") {
-    if (el.parentElement !== $("instrument")) $("instrument").append(el);
-    const html = (
-      [
-        ["Camera", "Off until you agree"],
-        ["Picture", `Invented, ${N} lines`],
-        ["Hold", "10, 15 or 20 s"],
-        ["Saved", "Only when you press Save"],
-      ] as [string, string][]
-    )
-      .map(([k, v]) => `<li><span>${k}</span><span>${v}</span></li>`)
-      .join("");
-    if (el.innerHTML !== html) el.innerHTML = html;
+    if (el.childElementCount) el.replaceChildren();
     return;
   }
   const show = ["warmup", "ready", "command", "scanning", "result"].includes(
