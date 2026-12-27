@@ -8,22 +8,365 @@
       content="default-src 'self'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline';
         media-src 'self' blob: mediastream:"
     />
+    <style>
+      :root {
+        --bg: #0a0d10;
+        --panel: #12181d;
+        --ink: #eaf0f2;
+        --muted: #a9b8be;
+        --teal: #3fe0c5;
+        --gold: #ffc857;
+        --coral: #ff9b85;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background: var(--bg);
+        color: var(--ink);
+        font:
+          18px/1.5 Inter,
+          system-ui,
+          sans-serif;
+      }
+      .mono,
+      #status,
+      #clock {
+        font-family: "JetBrains Mono", ui-monospace, monospace;
+      }
+      header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 16px 32px;
+        color: var(--muted);
+        font-size: 16px;
+      }
+      header .brand {
+        color: var(--ink);
+        font-weight: 700;
+        letter-spacing: 0.04em;
+      }
+      #banner {
+        background: var(--coral);
+        color: #0a0d10;
+        padding: 10px 32px;
+        font-weight: 700;
+        font-size: 17px;
+      }
+      #banner span {
+        font-weight: 400;
+      }
+      main {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: 40px;
+        padding: 24px 32px;
+        align-items: start;
+      }
+      #say {
+        font-size: 36px;
+        line-height: 1.15;
+        margin: 0 0 12px;
+        min-height: 1.2em;
+      }
+      #sub {
+        color: var(--muted);
+        font-size: 18px;
+        margin: 0 0 8px;
+      }
+      #clock {
+        font-size: 30px;
+        min-height: 40px;
+        margin: 0 0 16px;
+      }
+      .teal {
+        color: var(--teal);
+      }
+      .gold {
+        color: var(--gold);
+      }
+      .coral {
+        color: var(--coral);
+      }
+      .row {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin: 12px 0;
+      }
+      button {
+        font:
+          600 18px Inter,
+          system-ui,
+          sans-serif;
+        min-height: 48px;
+        padding: 0 20px;
+        background: var(--panel);
+        color: var(--ink);
+        border: 1px solid #2a343b;
+        border-radius: 6px;
+        cursor: pointer;
+      }
+      button.primary {
+        background: var(--teal);
+        color: #0a0d10;
+        border-color: var(--teal);
+      }
+      button[aria-pressed="true"] {
+        border-color: var(--teal);
+        color: var(--teal);
+      }
+      button:disabled {
+        opacity: 0.45;
+        cursor: default;
+      }
+      button:focus-visible,
+      input:focus-visible {
+        outline: 3px solid var(--gold);
+        outline-offset: 3px;
+      }
+      .label,
+      .muted {
+        color: var(--muted);
+        font-size: 16px;
+        margin: 16px 0 0;
+      }
+      .consent {
+        background: var(--panel);
+        padding: 16px 22px;
+        border-radius: 6px;
+        font-size: 16px;
+      }
+      .consent p,
+      .consent ul {
+        margin: 6px 0;
+      }
+      .consent h2 {
+        margin: 0 0 8px;
+        font-size: 24px;
+      }
+      .consent label {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        margin-top: 12px;
+        font-weight: 600;
+      }
+      .consent input {
+        width: 22px;
+        height: 22px;
+      }
+      .frame {
+        position: relative;
+        width: 384px;
+        height: 384px;
+        padding: 0;
+      }
+      .frame canvas,
+      .frame video {
+        width: 384px;
+        height: 384px;
+        display: block;
+        background: #000;
+        object-fit: cover;
+      }
+      .frame::before,
+      .frame::after,
+      .frame > i::before,
+      .frame > i::after {
+        content: "";
+        position: absolute;
+        width: 22px;
+        height: 22px;
+        border-color: var(--muted);
+        border-style: solid;
+      }
+      .frame::before {
+        top: -8px;
+        left: -8px;
+        border-width: 2px 0 0 2px;
+      }
+      .frame::after {
+        top: -8px;
+        right: -8px;
+        border-width: 2px 2px 0 0;
+      }
+      .frame > i::before {
+        bottom: -8px;
+        left: -8px;
+        border-width: 0 0 2px 2px;
+      }
+      .frame > i::after {
+        bottom: -8px;
+        right: -8px;
+        border-width: 0 2px 2px 0;
+      }
+      .note {
+        color: var(--muted);
+        font-size: 16px;
+        max-width: 384px;
+      }
+      main.wide {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 8px;
+      }
+      main.wide #say:empty,
+      main.wide #sub:empty,
+      main.wide #clock:empty {
+        display: none;
+      }
+      #compareWrap {
+        display: grid;
+        grid-template-columns: 300px 300px;
+        gap: 48px;
+      }
+      #compareWrap[hidden],
+      [hidden] {
+        display: none;
+      }
+      #compareWrap p.muted {
+        margin: 0 0 16px;
+      }
+      #compareWrap .frame,
+      #compareWrap canvas {
+        width: 300px;
+        height: 300px;
+      }
+      #compareWrap p {
+        font-size: 20px;
+        margin: 8px 0 0;
+        max-width: 300px;
+      }
+      #line {
+        width: 520px;
+        height: 90px;
+        background: var(--panel);
+        display: block;
+        margin-top: 20px;
+      }
+      #app {
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+      }
+      footer {
+        margin-top: auto;
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        padding: 12px 32px;
+        color: var(--muted);
+        font-size: 16px;
+        background: var(--bg);
+      }
+      footer input {
+        width: 140px;
+      }
+      #rec {
+        margin: 24px;
+        font-size: 22px;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          transition: none;
+          animation: none;
+        }
+      }
+    </style>
   </head>
-  <body
-    style="margin: 24px; background: #0a0d10; color: #eaf0f2; font: 22px system-ui, sans-serif"
-  >
-    <p id="status" style="font: 16px monospace; color: #a9b8be">SmartSpectra 3.5.0 / starting</p>
-    <h1 id="say" style="font-size: 44px; margin: 8px 0">Waiting for the camera.</h1>
-    <p id="clock" style="font: 28px monospace; min-height: 34px"></p>
-    <div style="display: flex; gap: 24px; align-items: flex-start">
-      <video id="cam" autoplay muted playsinline width="320"></video>
-      <canvas id="lines" width="900" height="240" style="background: #12181d"></canvas>
+  <body>
+    <div id="app">
+      <header>
+        <span class="brand">MRI DRY RUN</span
+        ><span id="status">SmartSpectra 3.5.0 / stopped</span>
+      </header>
+      <div id="banner" hidden>
+        RECORDED SESSION, NOT LIVE.<span id="bannerFrom"></span>
+      </div>
+      <main>
+        <section>
+          <h1 id="say"></h1>
+          <p id="sub"></p>
+          <p id="clock"></p>
+          <div id="controls"></div>
+        </section>
+        <section>
+          <div id="picWrap" hidden>
+            <div class="frame">
+              <i></i><canvas id="pic" width="256" height="256"></canvas>
+            </div>
+            <p class="note">
+              This is an invented picture, not a scan of you. One normal breath
+              moves it 8 pixels, for illustration.
+            </p>
+          </div>
+          <div id="camWrap" hidden>
+            <div class="frame">
+              <i></i><video id="cam" autoplay muted playsinline></video>
+            </div>
+          </div>
+          <div id="compareWrap" hidden>
+            <div>
+              <p class="muted">First try</p>
+              <div class="frame">
+                <i></i><canvas id="picA" width="256" height="256"></canvas>
+              </div>
+              <p id="wordsA"></p>
+            </div>
+            <div>
+              <p class="muted" id="labelB">Second try</p>
+              <div class="frame">
+                <i></i><canvas id="picB" width="256" height="256"></canvas>
+              </div>
+              <p id="wordsB"></p>
+            </div>
+            <p class="note" style="grid-column: 1 / 3">
+              This is an invented picture, not a scan of you.
+            </p>
+          </div>
+          <div id="lineWrap" hidden>
+            <canvas id="line" width="520" height="90"></canvas>
+            <p class="note" id="lineLabel"></p>
+          </div>
+        </section>
+      </main>
+      <footer>
+        <span>Scanner noise</span>
+        <button id="mute" aria-pressed="false">Mute</button>
+        <label
+          >Volume <input id="vol" type="range" min="0" max="100" value="30"
+        /></label>
+        <span style="margin-left: auto"
+          >Practice only. Follow your clinic&rsquo;s instructions.</span
+        >
+      </footer>
     </div>
-    <p style="font-size: 16px; color: #a9b8be">
-      Top line: chest. Bottom line: belly. Space starts the test. Esc stops it and saves what was
-      recorded.
-    </p>
-    <pre id="log" style="font-size: 14px; color: #a9b8be"></pre>
+    <div id="rec" hidden>
+      <p id="status" style="font: 16px monospace; color: #a9b8be">
+        SmartSpectra 3.5.0 / starting
+      </p>
+      <h1 id="say" style="font-size: 44px; margin: 8px 0">
+        Waiting for the camera.
+      </h1>
+      <p id="clock" style="font: 28px monospace; min-height: 34px"></p>
+      <div style="display: flex; gap: 24px; align-items: flex-start">
+        <video id="cam" autoplay muted playsinline width="320"></video>
+        <canvas
+          id="lines"
+          width="900"
+          height="240"
+          style="background: #12181d"
+        ></canvas>
+      </div>
+      <p style="font-size: 16px; color: #a9b8be">
+        Top line: chest. Bottom line: belly. Space starts the test. Esc stops it
+        and saves what was recorded.
+      </p>
+      <pre id="log" style="font-size: 14px; color: #a9b8be"></pre>
+    </div>
     <script type="module" src="./src/main.ts"></script>
   </body>
 </html>
