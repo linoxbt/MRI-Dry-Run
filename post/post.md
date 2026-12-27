@@ -1,3 +1,5 @@
+*This is a submission for the [Presage SmartSpectra SDK Challenge: Round Two](https://dev.to/challenges/presage-2026-12-09)*
+
 ## What I Built
 
 MRI scans get partly redone when patients move or breathe at the wrong moment: in one hospital's week of exams, 19.8% had repeated sequences ([RSNA](https://www.rsna.org/news/2021/april/ydia-andre)).
@@ -9,6 +11,8 @@ Two things come close. MyMRI by Bayer gives timed breath-hold exercises at home,
 ## Demo
 
 VIDEO LINK HERE
+
+The voiceover is generated with Kokoro-82M (voice af_heart). The footage is the app playing my recorded session in real time.
 
 You can play the recorded session in a browser at [mri-dry-run.netlify.app](https://mri-dry-run.netlify.app). The web page only replays my recorded breathing. Practice with your own webcam needs the desktop app, because the SmartSpectra SDK runs there.
 
@@ -25,6 +29,8 @@ Two tries from the recorded session:
 The README is a scorecard. Every claim links to the raw output that proves it. It reads 9 of 17 proven today.
 
 No key? Choose "Play a recorded session". It is labelled RECORDED SESSION, NOT LIVE throughout.
+
+The look follows the design language of [VitalScan](https://www.framer.com/marketplace/templates/vitalscan/), a Framer template for an imaging clinic: its type, colours and motion, none of its files. Fonts are Manrope, Inter and IBM Plex Mono, bundled under the SIL Open Font License.
 
 Credits: [Presage SmartSpectra](https://presagetech.com/smartspectra-sdk/) does the camera work. [DRY STATIC by chintanonweb](https://dev.to/chintanonweb/i-built-a-breath-hold-trainer-that-does-not-trust-the-stopwatch-4236) for its findings on how the signal settles at the start of a hold and on gaps in the signal.
 
@@ -68,6 +74,8 @@ Text is large, with contrast of at least 7.5 to 1. Every voice line is also on s
 **Sharing.** We send nothing to anyone. The SmartSpectra SDK contacts Presage to check the API key, device and usage, and to fetch its models.
 
 **Retention and deletion.** A saved try stays until you press "Delete everything", which removes them all.
+
+**The web page.** It replays my recorded session only. It turns the camera and microphone off, has no SmartSpectra key and stores nothing.
 
 **SDK telemetry.** Off. We set enableTelemetry to false.
 
