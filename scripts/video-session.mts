@@ -116,8 +116,9 @@ flush();
 
 // Each step is placed at its own beep, because that is what the person heard and followed.
 // A phone browser can pause its audio clock while the screen sleeps, so the offset between the
-// schedule and the video may grow during the test. Walk the steps in order and let the offset
-// move by at most 0.5 s from one beep to the next.
+// schedule and the video may grow during the test, and a phone that drops footage makes it
+// shrink. Walk the steps in order and let the offset move by 0.5 s plus 0.1 s for every second
+// since the last beep found, at most 6 s: a long rest can hide a jump, a round's beeps cannot.
 const scheduleEnd = schedule.steps.at(-1)!.t + schedule.steps.at(-1)!.secs;
 interface Fit {
   starts: number[];
@@ -130,18 +131,21 @@ interface Fit {
 const walk = (z0: number): Fit => {
   let z = z0,
     after = -1,
+    lastHit = z0,
     moved = 0;
   const starts: number[] = [],
     found: boolean[] = [];
   for (const st of schedule.steps) {
     const want = st.t + z;
+    const slack = Math.min(6, 0.5 + 0.1 * Math.max(0, want - lastHit));
     let hit: { at: number } | undefined;
     for (const b of blobs)
-      if (b.at > after && Math.abs(b.at - want) <= 0.5 && (!hit || Math.abs(b.at - want) < Math.abs(hit.at - want))) hit = b;
+      if (b.at > after && Math.abs(b.at - want) <= slack && (!hit || Math.abs(b.at - want) < Math.abs(hit.at - want))) hit = b;
     if (hit) {
       moved += Math.abs(hit.at - want);
       z = hit.at - st.t;
       after = hit.at + 0.05;
+      lastHit = hit.at;
     }
     starts.push(hit ? hit.at : want);
     found.push(!!hit);
@@ -175,6 +179,20 @@ const steps = schedule.steps.map((st, i) => ({
 for (const st of steps)
   if (st.kind === 'hold' || st.kind === 'breathing')
     console.log(`  ${st.kind.padEnd(9)} ${st.from.toFixed(2)} to ${st.to.toFixed(2)} s${st.beepFound ? '' : ' (start beep missing, placed by the schedule)'}`);
+// A damaged phone file can freeze: the decoder repeats the last good frame. A frozen picture
+// looks perfectly still, so it could pass for a hold. Find frozen stretches and flag any span
+// that overlaps one; the session keeps the list.
+const fz = spawnSync('ffmpeg', ['-v', 'info', '-i', video, '-map', '0:v', '-vf', 'freezedetect=n=0.001:d=0.5', '-f', 'null', '-'], {
+  encoding: 'utf8',
+  maxBuffer: 1 << 26,
+});
+const frozen: Span[] = [];
+for (const m of fz.stderr.matchAll(/freeze_start: ([0-9.]+)[\s\S]*?freeze_end: ([0-9.]+)/g)) frozen.push({ from: Number(m[1]), to: Number(m[2]) });
+const overlap = (a: Span) => frozen.reduce((n, f) => n + Math.max(0, Math.min(a.to, f.to) - Math.max(a.from, f.from)), 0);
+console.log(`frozen video: ${frozen.length ? frozen.map((f) => `${f.from.toFixed(1)} to ${f.to.toFixed(1)} s`).join(', ') : 'none'}`);
+for (const st of steps)
+  if ((st.kind === 'hold' || st.kind === 'breathing') && overlap(st) > 0)
+    console.log(`  WARNING: ${st.kind} at ${st.from.toFixed(2)} s overlaps ${overlap(st).toFixed(1)} s of frozen video`);
 const of = (kind: string) => steps.filter((st) => st.kind === kind).map(({ from, to }) => ({ from, to }));
 const spans = { settleIn: of('settleIn')[0]!, breathing: of('breathing'), holds: of('hold') };
 if (spans.settleIn.to > duration || spans.holds.at(-1)!.to > duration) {
@@ -260,6 +278,7 @@ const session = {
     seconds: duration,
     fps,
   },
+  frozen,
   beeps: { matched, expected: schedule.steps.length, offsetAtStart: fit.z0, offsetAtEnd: fit.z1, steps },
   duplicates,
   ...spans,
