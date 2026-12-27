@@ -23,7 +23,8 @@ const pairs = [
   ['gold', 'bg', 'breath seen, some blur'],
   ['coral', 'bg', 'ruined, unreadable, errors'],
   ['teal', 'panel', 'chosen option label'],
-  ['bg', 'teal', 'main button label'],
+  ['bg', 'ink', 'main button label'],
+  ['teal', 'bg', 'section labels and readout names'],
   ['bg', 'coral', 'RECORDED SESSION banner'],
 ];
 let low = Infinity;

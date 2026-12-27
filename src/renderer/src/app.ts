@@ -160,7 +160,10 @@ function drawLine() {
     const lo = Math.min(...vs),
       hi = Math.max(...vs),
       span = Math.max(hi - lo, breathSize || 1e-6);
-    ctx.strokeStyle = which === "chest" ? "#3FE0C5" : "#FFC857";
+    const css = getComputedStyle(document.documentElement);
+    ctx.strokeStyle = css
+      .getPropertyValue(which === "chest" ? "--teal" : "--gold")
+      .trim();
     ctx.lineWidth = 2;
     ctx.beginPath();
     pts.forEach((p, i) => {
@@ -172,11 +175,26 @@ function drawLine() {
   }
   $("lineLabel").textContent =
     state === "warmup"
-      ? "Teal: chest. Gold: belly. Last 20 seconds."
-      : `Your ${line}, last 20 seconds.`;
+      ? "Cyan: chest / Gold: belly / last 20 seconds"
+      : `Your ${line} / last 20 seconds`;
 }
 
 // ---------- screens ----------
+// Numbered section labels, like an imaging suite's signage. Words in the title stay as the spec wrote them.
+const EYEBROW: Record<State, string> = {
+  welcome: "00 \u00b7 Practice",
+  consent: "01 \u00b7 Consent",
+  framing: "02 \u00b7 Camera check",
+  warmup: "03 \u00b7 Warm-up",
+  ready: "04 \u00b7 Ready",
+  command: "05 \u00b7 Command",
+  scanning: "06 \u00b7 Scanning",
+  unreadable: "Can\u2019t read you",
+  result: "07 \u00b7 Result",
+  compare: "08 \u00b7 Compare",
+  error: "Stopped",
+};
+
 interface Btn {
   label: string;
   go: () => void;
@@ -192,6 +210,7 @@ function screen(o: {
   buttons?: Btn[];
   extra?: HTMLElement | null;
 }) {
+  $("eyebrow").textContent = EYEBROW[state];
   $("say").textContent = o.say;
   $("say").className = o.cls ?? "";
   $("sub").textContent = o.sub ?? "";
@@ -246,9 +265,11 @@ function welcome() {
   source = null;
   $("banner").hidden = true;
   setStatus("stopped");
+  drawPicture($("pic"), clean); // the invented picture with no movement at all
   screen({
     say: "Practise the breath-hold before your scan.",
     sub: "Use your webcam, or play a recorded session if you have no SmartSpectra key.",
+    view: "pic",
     buttons: [
       { label: "Start", primary: true, go: () => go("consent") },
       { label: "Play a recorded session", go: startRecorded },
@@ -600,6 +621,62 @@ async function deleteAll() {
     `Deleted ${n} saved file${n === 1 ? "" : "s"} and cleared this session.`;
 }
 
+// ---------- console readout ----------
+function readout() {
+  const el = $("readout");
+  if (state === "welcome") {
+    if (el.parentElement !== $("instrument")) $("instrument").append(el);
+    const html = (
+      [
+        ["Camera", "Off until you agree"],
+        ["Picture", `Invented, ${N} lines`],
+        ["Hold", "10, 15 or 20 s"],
+        ["Saved", "Only when you press Save"],
+      ] as [string, string][]
+    )
+      .map(([k, v]) => `<li><span>${k}</span><span>${v}</span></li>`)
+      .join("");
+    if (el.innerHTML !== html) el.innerHTML = html;
+    return;
+  }
+  const show = ["warmup", "ready", "command", "scanning", "result"].includes(
+    state,
+  );
+  // The right side holds the picture; where it is full, the readout sits under the words instead.
+  const host = $(state === "ready" ? "instrument" : "words");
+  if (el.parentElement !== host) host.append(el);
+  if (!show) {
+    if (el.childElementCount) el.replaceChildren();
+    return;
+  }
+  const last = tries.at(-1);
+  const linesNow =
+    state === "scanning" && run
+      ? run.linesDone
+      : state === "result" && last
+        ? N
+        : 0;
+  const rows: [string, string][] = [
+    ["Source", source?.recorded ? "Recorded session" : "Live camera"],
+    [
+      "Signal",
+      state === "warmup"
+        ? "Chest and belly"
+        : line === "chest"
+          ? "Upper chest"
+          : "Belly",
+    ],
+    ["Hold", `${holdSeconds} s`],
+    ["Lines", `${linesNow} / ${N}`],
+  ];
+  if (state === "result" && last)
+    rows.push(["Picture score", last.score.toFixed(2)]);
+  const html = rows
+    .map(([k, v]) => `<li><span>${k}</span><span>${v}</span></li>`)
+    .join("");
+  if (el.innerHTML !== html) el.innerHTML = html;
+}
+
 // ---------- loop and keys ----------
 setInterval(() => {
   tick++;
@@ -625,6 +702,7 @@ setInterval(() => {
     }
   }
   if (!$("lineWrap").hidden) drawLine();
+  readout();
 }, 100);
 
 document.addEventListener("keydown", (e) => {

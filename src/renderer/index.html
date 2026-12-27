@@ -9,78 +9,153 @@
         media-src 'self' blob: mediastream:"
     />
     <style>
+      /* Design language after the VitalScan imaging template: deep teal-ink suite, one cool accent,
+         light display type, numbered mono labels, hairline-ruled readouts, pill buttons, bore rings.
+         Flat colour only: no gradients or glows (spec section 7). */
       :root {
-        --bg: #0a0d10;
-        --panel: #12181d;
-        --ink: #eaf0f2;
-        --muted: #a9b8be;
-        --teal: #3fe0c5;
-        --gold: #ffc857;
-        --coral: #ff9b85;
+        --bg: #0b181d;
+        --panel: #11232a;
+        --rule: #26434c;
+        --ink: #eaf2f3;
+        --muted: #a3b9be;
+        --teal: #7fddd9;
+        --gold: #f4c76a;
+        --coral: #ff9f8c;
       }
       * {
         box-sizing: border-box;
       }
+      html,
       body {
         margin: 0;
         min-height: 100vh;
+      }
+      body {
         background: var(--bg);
         color: var(--ink);
         font:
-          18px/1.5 Inter,
+          400 22px/1.45 Inter,
+          "Helvetica Neue",
           system-ui,
           sans-serif;
+        letter-spacing: -0.005em;
       }
       .mono,
       #status,
-      #clock {
-        font-family: "JetBrains Mono", ui-monospace, monospace;
+      #clock,
+      .eyebrow,
+      .fig,
+      .readout,
+      footer .mark,
+      .label {
+        font-family:
+          "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
       }
+      #app {
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+      }
+
       header {
         display: flex;
         justify-content: space-between;
         align-items: center;
-        padding: 16px 32px;
-        color: var(--muted);
+        padding: 18px 40px;
+        border-bottom: 1px solid var(--rule);
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-size: 18px;
+        font-weight: 500;
+        letter-spacing: 0.01em;
+      }
+      .brand svg {
+        width: 28px;
+        height: 28px;
+      }
+      #status {
         font-size: 16px;
+        color: var(--muted);
+        letter-spacing: 0.02em;
       }
-      header .brand {
-        color: var(--ink);
-        font-weight: 700;
-        letter-spacing: 0.04em;
-      }
+
       #banner {
         background: var(--coral);
-        color: #0a0d10;
-        padding: 10px 32px;
+        color: var(--bg);
+        padding: 10px 40px;
         font-weight: 700;
         font-size: 17px;
       }
       #banner span {
         font-weight: 400;
       }
+
       main {
+        flex: 1;
         display: grid;
-        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-        gap: 40px;
-        padding: 24px 32px;
+        grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+        gap: 56px;
+        padding: 26px 40px 16px;
         align-items: start;
       }
+      main.wide {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0;
+      }
+      main.wide #say:empty,
+      main.wide #sub:empty,
+      main.wide #clock:empty {
+        display: none;
+      }
+
+      .eyebrow {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        margin: 0 0 16px;
+        font-size: 16px;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--teal);
+      }
+      .eyebrow:empty {
+        display: none;
+      }
+      .eyebrow::after {
+        content: "";
+        height: 1px;
+        width: 64px;
+        background: var(--rule);
+      }
+
       #say {
-        font-size: 36px;
-        line-height: 1.15;
-        margin: 0 0 12px;
-        min-height: 1.2em;
+        font-size: 46px;
+        line-height: 1.06;
+        font-weight: 300;
+        letter-spacing: -0.03em;
+        margin: 0 0 14px;
+        min-height: 1.04em;
+        max-width: 13em;
+      }
+      #say:empty,
+      #sub:empty,
+      #clock:empty {
+        display: none;
       }
       #sub {
         color: var(--muted);
-        font-size: 18px;
-        margin: 0 0 8px;
+        font-size: 22px;
+        margin: 0 0 10px;
+        max-width: 30em;
       }
       #clock {
-        font-size: 30px;
+        font-size: 32px;
         min-height: 40px;
-        margin: 0 0 16px;
+        margin: 2px 0 10px;
+        letter-spacing: 0.02em;
       }
       .teal {
         color: var(--teal);
@@ -91,29 +166,38 @@
       .coral {
         color: var(--coral);
       }
+
       .row {
         display: flex;
-        gap: 12px;
+        gap: 10px;
         flex-wrap: wrap;
-        margin: 12px 0;
+        margin: 10px 0;
       }
       button {
         font:
-          600 18px Inter,
+          500 20px Inter,
+          "Helvetica Neue",
           system-ui,
           sans-serif;
-        min-height: 48px;
-        padding: 0 20px;
-        background: var(--panel);
+        min-height: 46px;
+        padding: 0 22px;
+        background: transparent;
         color: var(--ink);
-        border: 1px solid #2a343b;
-        border-radius: 6px;
+        border: 1px solid var(--rule);
+        border-radius: 999px;
         cursor: pointer;
       }
+      button:hover:not(:disabled) {
+        border-color: var(--muted);
+      }
       button.primary {
-        background: var(--teal);
-        color: #0a0d10;
-        border-color: var(--teal);
+        background: var(--ink);
+        color: var(--bg);
+        border-color: var(--ink);
+      }
+      button.primary::after {
+        content: "\2192" / "";
+        margin-left: 12px;
       }
       button[aria-pressed="true"] {
         border-color: var(--teal);
@@ -128,47 +212,68 @@
         outline: 3px solid var(--gold);
         outline-offset: 3px;
       }
+
       .label,
       .muted {
         color: var(--muted);
         font-size: 16px;
-        margin: 16px 0 0;
+        margin: 12px 0 0;
       }
+      .label {
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+      }
+
       .consent {
-        background: var(--panel);
-        padding: 16px 22px;
-        border-radius: 6px;
-        font-size: 16px;
+        border-top: 1px solid var(--rule);
+        border-bottom: 1px solid var(--rule);
+        padding: 12px 0;
+        font-size: 18px;
+        line-height: 1.38;
+        max-width: 44em;
+      }
+      .consent h2 {
+        margin: 0 0 6px;
+        font-size: 30px;
+        font-weight: 300;
+        letter-spacing: -0.02em;
       }
       .consent p,
       .consent ul {
-        margin: 6px 0;
+        margin: 5px 0;
       }
-      .consent h2 {
-        margin: 0 0 8px;
-        font-size: 24px;
+      .consent ul {
+        padding-left: 22px;
       }
       .consent label {
         display: flex;
-        gap: 10px;
+        gap: 12px;
         align-items: center;
-        margin-top: 12px;
+        margin-top: 14px;
         font-weight: 600;
       }
       .consent input {
-        width: 22px;
-        height: 22px;
+        width: 24px;
+        height: 24px;
+        accent-color: var(--teal);
+      }
+
+      /* The picture: corner brackets, a figure caption, and the bore rings behind it. */
+      .instrument {
+        display: grid;
+        gap: 14px;
+        justify-items: start;
       }
       .frame {
         position: relative;
-        width: 384px;
-        height: 384px;
-        padding: 0;
+        width: 340px;
+        height: 340px;
+        margin: 10px;
       }
       .frame canvas,
       .frame video {
-        width: 384px;
-        height: 384px;
+        width: 340px;
+        height: 340px;
         display: block;
         background: #000;
         object-fit: cover;
@@ -179,56 +284,54 @@
       .frame > i::after {
         content: "";
         position: absolute;
-        width: 22px;
-        height: 22px;
-        border-color: var(--muted);
+        width: 24px;
+        height: 24px;
+        border-color: var(--teal);
         border-style: solid;
       }
       .frame::before {
-        top: -8px;
-        left: -8px;
+        top: -10px;
+        left: -10px;
         border-width: 2px 0 0 2px;
       }
       .frame::after {
-        top: -8px;
-        right: -8px;
+        top: -10px;
+        right: -10px;
         border-width: 2px 2px 0 0;
       }
       .frame > i::before {
-        bottom: -8px;
-        left: -8px;
+        bottom: -10px;
+        left: -10px;
         border-width: 0 0 2px 2px;
       }
       .frame > i::after {
-        bottom: -8px;
-        right: -8px;
+        bottom: -10px;
+        right: -10px;
         border-width: 0 2px 2px 0;
+      }
+      .fig {
+        font-size: 16px;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--muted);
+        margin: 4px 0 0;
+        max-width: 540px;
       }
       .note {
         color: var(--muted);
         font-size: 16px;
-        max-width: 384px;
+        max-width: 540px;
+        margin: 2px 0 0;
       }
-      main.wide {
-        grid-template-columns: minmax(0, 1fr);
-        gap: 8px;
-      }
-      main.wide #say:empty,
-      main.wide #sub:empty,
-      main.wide #clock:empty {
-        display: none;
-      }
+
       #compareWrap {
         display: grid;
-        grid-template-columns: 300px 300px;
-        gap: 48px;
+        grid-template-columns: 320px 320px;
+        gap: 64px;
       }
       #compareWrap[hidden],
       [hidden] {
         display: none;
-      }
-      #compareWrap p.muted {
-        margin: 0 0 16px;
       }
       #compareWrap .frame,
       #compareWrap canvas {
@@ -236,34 +339,78 @@
         height: 300px;
       }
       #compareWrap p {
-        font-size: 20px;
-        margin: 8px 0 0;
-        max-width: 300px;
+        font-size: 22px;
+        margin: 12px 0 0;
+        max-width: 320px;
       }
+      #compareWrap p.fig {
+        font-size: 16px;
+        margin: 0 0 6px;
+      }
+
       #line {
         width: 520px;
-        height: 90px;
-        background: var(--panel);
+        height: 80px;
         display: block;
-        margin-top: 20px;
+        border-top: 1px solid var(--rule);
+        border-bottom: 1px solid var(--rule);
       }
-      #app {
-        min-height: 100vh;
+
+      /* A scanner console readout: label left, value right, hairline rules. */
+      .readout {
+        width: 100%;
+        max-width: 520px;
+        margin: 18px 0 0;
+        padding: 0;
+        list-style: none;
+        font-size: 16px;
+      }
+      .readout:empty {
+        display: none;
+      }
+      .readout li {
         display: flex;
-        flex-direction: column;
+        justify-content: space-between;
+        gap: 24px;
+        padding: 6px 0;
+        border-bottom: 1px solid var(--rule);
       }
+      .readout li:first-child {
+        border-top: 1px solid var(--rule);
+      }
+      .readout span:first-child {
+        color: var(--teal);
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+      }
+      .readout span:last-child {
+        color: var(--ink);
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+      }
+
       footer {
-        margin-top: auto;
         display: flex;
-        gap: 12px;
+        gap: 14px;
         align-items: center;
-        padding: 12px 32px;
+        padding: 14px 40px;
+        border-top: 1px solid var(--rule);
         color: var(--muted);
         font-size: 16px;
-        background: var(--bg);
+      }
+      footer .mark {
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        margin-left: auto;
+      }
+      footer button {
+        min-height: 40px;
+        font-size: 16px;
+        padding: 0 18px;
       }
       footer input {
         width: 140px;
+        accent-color: var(--teal);
       }
       #rec {
         margin: 24px;
@@ -280,44 +427,58 @@
   <body>
     <div id="app">
       <header>
-        <span class="brand">MRI DRY RUN</span
-        ><span id="status">SmartSpectra 3.5.0 / stopped</span>
+        <span class="brand">
+          <svg
+            viewBox="0 0 28 28"
+            aria-hidden="true"
+            fill="none"
+            stroke="currentColor"
+          >
+            <circle cx="14" cy="14" r="12.5" stroke-width="1.5" />
+            <circle cx="14" cy="14" r="8" stroke-width="1.5" />
+            <circle cx="14" cy="14" r="3.5" stroke-width="1.5" />
+          </svg>
+          MRI Dry Run
+        </span>
+        <span id="status">SmartSpectra 3.5.0 / stopped</span>
       </header>
       <div id="banner" hidden>
         RECORDED SESSION, NOT LIVE.<span id="bannerFrom"></span>
       </div>
       <main>
-        <section>
+        <section id="words">
+          <p class="eyebrow" id="eyebrow"></p>
           <h1 id="say"></h1>
           <p id="sub"></p>
           <p id="clock"></p>
           <div id="controls"></div>
         </section>
-        <section>
+        <section class="instrument" id="instrument">
           <div id="picWrap" hidden>
             <div class="frame">
               <i></i><canvas id="pic" width="256" height="256"></canvas>
             </div>
+            <p class="fig">Fig. 01 / Invented picture, not a scan of you</p>
             <p class="note">
-              This is an invented picture, not a scan of you. One normal breath
-              moves it 8 pixels, for illustration.
+              One normal breath moves it 8 pixels, for illustration.
             </p>
           </div>
           <div id="camWrap" hidden>
             <div class="frame">
               <i></i><video id="cam" autoplay muted playsinline></video>
             </div>
+            <p class="fig">Camera / read on this computer</p>
           </div>
           <div id="compareWrap" hidden>
             <div>
-              <p class="muted">First try</p>
+              <p class="fig">First try</p>
               <div class="frame">
                 <i></i><canvas id="picA" width="256" height="256"></canvas>
               </div>
               <p id="wordsA"></p>
             </div>
             <div>
-              <p class="muted" id="labelB">Second try</p>
+              <p class="fig" id="labelB">Second try</p>
               <div class="frame">
                 <i></i><canvas id="picB" width="256" height="256"></canvas>
               </div>
@@ -328,9 +489,10 @@
             </p>
           </div>
           <div id="lineWrap" hidden>
-            <canvas id="line" width="520" height="90"></canvas>
-            <p class="note" id="lineLabel"></p>
+            <canvas id="line" width="520" height="80"></canvas>
+            <p class="fig" id="lineLabel"></p>
           </div>
+          <ul class="readout" id="readout"></ul>
         </section>
       </main>
       <footer>
@@ -339,8 +501,8 @@
         <label
           >Volume <input id="vol" type="range" min="0" max="100" value="30"
         /></label>
-        <span style="margin-left: auto"
-          >Practice only. Follow your clinic&rsquo;s instructions.</span
+        <span class="mark"
+          >Practice only / Follow your clinic&rsquo;s instructions</span
         >
       </footer>
     </div>
