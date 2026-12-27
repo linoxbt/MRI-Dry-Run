@@ -1,5 +1,5 @@
 // Turns a phone video of the G1 hold test into a session file for scripts/gate.ts.
-// Usage: npx tsx scripts/video-session.mts <video> [--made-up]
+// Usage: npx tsx scripts/video-session.mts <video> [--made-up] [--no-talking] [--from <original>]
 //
 // Why this exists: the builder has no laptop webcam yet. He films the test on a phone while
 // docs/g1-cues.html beeps and speaks each step. The beeps are on the video's soundtrack, so
@@ -30,8 +30,14 @@ interface Span {
 
 const video = process.argv[2];
 const madeUp = process.argv.includes('--made-up');
+// TALKING needs the expressions model, which needs Vulkan; a cloud container has no GPU driver,
+// so the SDK fails with error 8 as soon as it sees a face. --no-talking asks for breathing only.
+const noTalking = process.argv.includes('--no-talking');
+// --from <file>: the phone's original, when <video> is a re-encode of it (B-frames removed).
+const fromIdx = process.argv.indexOf('--from');
+const original = fromIdx > 0 ? process.argv[fromIdx + 1] : undefined;
 if (!video || !existsSync(video)) {
-  console.error('Usage: npx tsx scripts/video-session.mts <video> [--made-up]');
+  console.error('Usage: npx tsx scripts/video-session.mts <video> [--made-up] [--no-talking] [--from <original>]');
   process.exit(2);
 }
 if (existsSync('.env')) process.loadEnvFile('.env');
@@ -100,24 +106,38 @@ frames.forEach((f, i) => {
     run = 0;
   }
 });
-const sync = blobs.find((b) => b.secs >= 0.6);
-if (!sync) {
-  console.error(`RESULT: the start beep was not found on the soundtrack (${blobs.length} short tones found)`);
-  process.exit(1);
-}
-// Fit the offset on every beep that lands near where the schedule says it should.
-const diffs: number[] = [];
-for (const s of schedule.steps) {
-  const hit = blobs.find((b) => Math.abs(b.at - (sync.at + s.t)) < 0.4);
-  if (hit) diffs.push(hit.at - s.t);
-}
-diffs.sort((a, b) => a - b);
-const zero = diffs[diffs.length >> 1]!;
+// Phones can drop quiet beeps, including the long start beep. Every beep comes from one audio
+// clock, so try each tone against each step as the anchor and keep the offset most beeps agree on.
+const match = (z: number) => {
+  const d: number[] = [];
+  for (const s of schedule.steps) {
+    const hit = blobs.find((b) => Math.abs(b.at - (z + s.t)) < 0.4);
+    if (hit) d.push(hit.at - s.t);
+  }
+  return d.sort((a, b) => a - b);
+};
+// Rounds repeat every 82 s, so a recording that lost its early beeps can fit two offsets
+// equally well. The whole protocol was filmed, so only offsets that keep it inside the video count.
+const scheduleEnd = schedule.steps.at(-1)!.t + schedule.steps.at(-1)!.secs;
+let diffs: number[] = [];
+for (const b of blobs)
+  for (const s of schedule.steps) {
+    const z = b.at - s.t;
+    if (z < -0.5 || z + scheduleEnd > duration + 1) continue;
+    const d = match(z);
+    const spreadOf = (x: number[]) => x.at(-1)! - x[0]!;
+    if (d.length > diffs.length || (d.length === diffs.length && d.length && spreadOf(d) < spreadOf(diffs)))
+      diffs = d;
+  }
+const zero = diffs[diffs.length >> 1] ?? 0;
 const spread = diffs.length ? diffs.at(-1)! - diffs[0]! : 0;
+const unmatched = blobs.length - diffs.length;
 console.log(
-  `beeps: ${diffs.length} of ${schedule.steps.length} found where expected, schedule starts at ${zero.toFixed(2)} s, spread ${spread.toFixed(2)} s`,
+  `beeps: ${diffs.length} of ${schedule.steps.length} found where expected, ${unmatched} other tones, ` +
+    `schedule starts at ${zero.toFixed(2)} s, spread ${spread.toFixed(2)} s`,
 );
-if (diffs.length < schedule.steps.length - 2) {
+// Six beeps cover at least two different steps' gaps, which pins the schedule to one offset.
+if (diffs.length < 6 || spread > 0.3) {
   console.error('RESULT: too few beeps matched the schedule, so the spans are not trusted');
   process.exit(1);
 }
@@ -145,7 +165,7 @@ const keep = (line: [number, number][], t: number, val: number) => {
 };
 const sdk = new SmartSpectraSDK({
   apiKey,
-  requestedMetrics: [...breathingMetrics, MetricType.TALKING],
+  requestedMetrics: noTalking ? [...breathingMetrics] : [...breathingMetrics, MetricType.TALKING],
   enableTelemetry: false,
 });
 sdk.on('metrics', (buf) => {
@@ -197,6 +217,10 @@ const session = {
   who: madeUp ? 'synthetic test video' : 'Lino',
   madeUp,
   source: 'phone video played through the SDK with useFile(); times are seconds on the video clock',
+  metrics: noTalking ? 'breathing only; TALKING off because this machine has no GPU driver' : 'breathing and TALKING',
+  original: original
+    ? { name: basename(original), sha256: createHash('sha256').update(readFileSync(original)).digest('hex'), note: 're-encoded to constant 30 fps H.264 without B-frames, 720x1280' }
+    : null,
   video: {
     name: basename(video),
     sha256: createHash('sha256').update(readFileSync(video)).digest('hex'),
