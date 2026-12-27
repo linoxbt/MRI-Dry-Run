@@ -1,0 +1,11 @@
+claim: P1
+command: xvfb-run -a -s "-screen 0 1280x800x24" node scripts/ui-proof.cjs p1
+at: 2026-12-27T22:36:03.781Z
+commit: d6cc8e9
+exit: 0
+---
+camera requests on the first screen after 5 s: 0
+camera requests on the consent screen after 5 s: 0
+"Turn on the camera" disabled until the box is ticked: true
+camera requests after ticking the box and pressing the button: 1
+RESULT: 0 camera requests before consent, 1 after

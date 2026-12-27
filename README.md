@@ -20,8 +20,8 @@ Practise the breath-hold before the scan. Breathe, and the picture smears. Hold,
 | --- | --- | --- | --- | --- | --- |
 | U1 | A first-time user finishes alone | 3 of 3 people, under 4 minutes | not measured yet | NOT RUN | none |
 | U2 | It says when it cannot read you | 5 of 5 blocked views end the try within 2 s | not measured yet | NOT RUN | none |
-| U3 | It works from the keyboard | full run, no mouse | recorded session to compare screen with keys only | PASS | [proof](evidence/U3/2026-12-27T20-51-51-524Z.txt) |
-| U4 | Text is readable | contrast 7:1 or better | lowest 8.8:1 across 10 text pairings | PASS | [proof](evidence/U4/2026-12-27T20-51-39-240Z.txt) |
+| U3 | It works from the keyboard | full run, no mouse | recorded session to compare screen with keys only | PASS | [proof](evidence/U3/2026-12-27T22-36-14-937Z.txt) |
+| U4 | Text is readable | contrast 7:1 or better | lowest 7.9:1 across 11 text pairings | PASS | [proof](evidence/U4/2026-12-27T22-36-03-626Z.txt) |
 
 ## Originality
 
@@ -34,10 +34,10 @@ Practise the breath-hold before the scan. Breathe, and the picture smears. Hold,
 
 | ID | Claim | Target | Result | Status | Proof |
 | --- | --- | --- | --- | --- | --- |
-| P1 | The camera stays off until you agree | 0 camera requests before consent | 0 camera requests before consent, 1 after | PASS | [proof](evidence/P1/2026-12-27T20-51-40-261Z.txt) |
+| P1 | The camera stays off until you agree | 0 camera requests before consent | 0 camera requests before consent, 1 after | PASS | [proof](evidence/P1/2026-12-27T22-36-03-781Z.txt) |
 | P2 | SDK telemetry is off | flag set and asserted in a test | enableTelemetry is false in 2 of 2 SDK setups | PASS | [proof](evidence/P2/2026-12-27T20-51-39-426Z.txt) |
-| P3 | No video is saved | 0 video files after a full run | 0 video files in the app folder after a full run (66 files checked) | PASS | [proof](evidence/P3/2026-12-27T20-53-07-681Z.txt) |
-| P4 | Delete removes everything | 0 files left | 0 files left after Delete everything (2 before) | PASS | [proof](evidence/P4/2026-12-27T20-54-03-769Z.txt) |
+| P3 | No video is saved | 0 video files after a full run | 0 video files in the app folder after a full run (66 files checked) | PASS | [proof](evidence/P3/2026-12-27T22-37-31-084Z.txt) |
+| P4 | Delete removes everything | 0 files left | 0 files left after Delete everything (2 before) | PASS | [proof](evidence/P4/2026-12-27T22-38-27-643Z.txt) |
 
 ## Contest rules
 

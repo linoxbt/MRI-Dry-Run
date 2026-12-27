@@ -1,0 +1,19 @@
+claim: U4
+command: node scripts/contrast.mjs
+at: 2026-12-27T22:36:03.626Z
+commit: d6cc8e9
+exit: 0
+---
+ 15.91:1  ink #eaf2f3 on bg #0b181d  (headings and body text)
+ 14.25:1  ink #eaf2f3 on panel #11232a  (button labels, consent text)
+  8.81:1  muted #a3b9be on bg #0b181d  (status line, notes, footer)
+  7.89:1  muted #a3b9be on panel #11232a  (text inside panels)
+ 11.39:1  teal #7fddd9 on bg #0b181d  (holding, sharp)
+ 11.37:1  gold #f4c76a on bg #0b181d  (breath seen, some blur)
+  9.11:1  coral #ff9f8c on bg #0b181d  (ruined, unreadable, errors)
+ 10.21:1  teal #7fddd9 on panel #11232a  (chosen option label)
+ 15.91:1  bg #0b181d on ink #eaf2f3  (main button label)
+ 11.39:1  teal #7fddd9 on bg #0b181d  (section labels and readout names)
+  9.11:1  bg #0b181d on coral #ff9f8c  (RECORDED SESSION banner)
+Disabled buttons are drawn at 45% opacity and are left out, as WCAG allows for inactive controls.
+RESULT: lowest 7.9:1 across 11 text pairings

@@ -164,6 +164,61 @@
       "commit": "0d8857e",
       "dirty": false,
       "sha256": "c29c98b9d5aa0421cafed11945ce554eec6b9e981fa629ae1f1d8460214daf30"
+    },
+    {
+      "id": "U4",
+      "status": "PASS",
+      "result": "lowest 7.9:1 across 11 text pairings",
+      "file": "evidence/U4/2026-12-27T22-36-03-626Z.txt",
+      "command": "node scripts/contrast.mjs",
+      "at": "2026-12-27T22:36:03.626Z",
+      "commit": "d6cc8e9",
+      "dirty": false,
+      "sha256": "67df65f7776fa5ef1ad90bfc1d5c04794e4f542523153bcae6116120460edc50"
+    },
+    {
+      "id": "P1",
+      "status": "PASS",
+      "result": "0 camera requests before consent, 1 after",
+      "file": "evidence/P1/2026-12-27T22-36-03-781Z.txt",
+      "command": "xvfb-run -a -s \"-screen 0 1280x800x24\" node scripts/ui-proof.cjs p1",
+      "at": "2026-12-27T22:36:03.781Z",
+      "commit": "d6cc8e9",
+      "dirty": false,
+      "sha256": "011ae991e1c593149581c8a62b01c0d562b7180d79b6fabfca98bbe6ab50dc23"
+    },
+    {
+      "id": "U3",
+      "status": "PASS",
+      "result": "recorded session to compare screen with keys only",
+      "file": "evidence/U3/2026-12-27T22-36-14-937Z.txt",
+      "command": "xvfb-run -a -s \"-screen 0 1280x800x24\" node scripts/ui-proof.cjs u3",
+      "at": "2026-12-27T22:36:14.937Z",
+      "commit": "d6cc8e9",
+      "dirty": false,
+      "sha256": "3c88fe3b230f34d17a49880fd1d046e1e3a804172280265659bfff4c1d95ea81"
+    },
+    {
+      "id": "P3",
+      "status": "PASS",
+      "result": "0 video files in the app folder after a full run (66 files checked)",
+      "file": "evidence/P3/2026-12-27T22-37-31-084Z.txt",
+      "command": "xvfb-run -a -s \"-screen 0 1280x800x24\" node scripts/ui-proof.cjs p3",
+      "at": "2026-12-27T22:37:31.084Z",
+      "commit": "d6cc8e9",
+      "dirty": false,
+      "sha256": "d05480598792faf3faa81f4af736d4afdb4829e38e95bb6628c81c8fc4df9dc4"
+    },
+    {
+      "id": "P4",
+      "status": "PASS",
+      "result": "0 files left after Delete everything (2 before)",
+      "file": "evidence/P4/2026-12-27T22-38-27-643Z.txt",
+      "command": "xvfb-run -a -s \"-screen 0 1280x800x24\" node scripts/ui-proof.cjs p4",
+      "at": "2026-12-27T22:38:27.643Z",
+      "commit": "d6cc8e9",
+      "dirty": false,
+      "sha256": "49ee1f2407b4331ea4d90b5d4deac7a52a773509155b423076df439677c0b5d8"
     }
   ]
 }
