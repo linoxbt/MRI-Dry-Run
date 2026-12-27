@@ -61,8 +61,8 @@
   "notes": {
     "T2": [
       "What the tests showed. Every number here is in the T2 proof files.",
-      "Breathing smeared the picture every time: 9 of 9 breathing runs with a signal scored under 0.55, across three recordings.",
-      "Holds did not come out sharp: 1 of 8 scored holds reached 0.80, on a compressed copy of one recording. The full-quality file of that same recording scored 0.65 on that hold.",
+      "Breathing smeared the picture every time: 9 of 9 breathing runs with a signal scored under 0.55, over three gate runs of two recordings (recording 2 was scored from a compressed copy and from the full-quality file).",
+      "Holds did not come out sharp: 1 of 8 scored holds in those gate runs reached 0.80, on the compressed copy. The full-quality file scored 0.65 on that same hold.",
       "All runs so far are phone videos played through SmartSpectra on a cloud machine, with talking detection off. No live webcam run yet. This row stays open for one, and a new run is added next to these, not over them."
     ]
   },
