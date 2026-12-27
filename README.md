@@ -1,1 +1,67 @@
 # MRI Dry Run
+
+Practise the breath-hold before the scan. Breathe, and the picture smears. Hold, and it comes out sharp.
+
+**Score: 0 of 17 proven.** Every row links to raw output. Anything not run says so.
+
+## Use of the technology
+
+| ID | Claim | Target | Result | Status | Proof |
+| --- | --- | --- | --- | --- | --- |
+| T1 | Live breathing from SmartSpectra drives the picture | 25 or more samples a second for 60 s | not measured yet | NOT RUN | none |
+| T2 | The camera can tell a hold from breathing | 2 of 3 holds score 0.80 or more, 3 of 3 breathing runs score under 0.55 | not measured yet | NOT RUN | none |
+| T3 | The picture keeps up with the person | each rebuild under 16 ms | not measured yet | NOT RUN | none |
+| T4 | The scan maths is tested | all tests pass | not measured yet | NOT RUN | none |
+| T5 | Delay from chest to screen | median under 1 s | not measured yet | NOT RUN | none |
+
+## Usability
+
+| ID | Claim | Target | Result | Status | Proof |
+| --- | --- | --- | --- | --- | --- |
+| U1 | A first-time user finishes alone | 3 of 3 people, under 4 minutes | not measured yet | NOT RUN | none |
+| U2 | It says when it cannot read you | 5 of 5 blocked views end the try within 2 s | not measured yet | NOT RUN | none |
+| U3 | It works from the keyboard | full run, no mouse | not measured yet | NOT RUN | none |
+| U4 | Text is readable | contrast 7:1 or better | not measured yet | NOT RUN | none |
+
+## Originality
+
+| ID | Claim | Target | Result | Status | Proof |
+| --- | --- | --- | --- | --- | --- |
+| O1 | No other entry under the tag does this | titles and descriptions checked on the day | not measured yet | NOT RUN | none |
+| O2 | Closest product compared | MyMRI listing checked and dated | not measured yet | NOT RUN | none |
+
+## Consent and data
+
+| ID | Claim | Target | Result | Status | Proof |
+| --- | --- | --- | --- | --- | --- |
+| P1 | The camera stays off until you agree | 0 camera requests before consent | not measured yet | NOT RUN | none |
+| P2 | SDK telemetry is off | flag set and asserted in a test | not measured yet | NOT RUN | none |
+| P3 | No video is saved | 0 video files after a full run | not measured yet | NOT RUN | none |
+| P4 | Delete removes everything | 0 files left | not measured yet | NOT RUN | none |
+
+## Contest rules
+
+| ID | Claim | Target | Result | Status | Proof |
+| --- | --- | --- | --- | --- | --- |
+| R1 | Every entry requirement is met | all items on the checklist | not measured yet | NOT RUN | none |
+| W1 | Plain writing | 0 banned words | not measured yet | NOT RUN | none |
+
+## Run it
+
+```bash
+git clone https://github.com/linoxbt/mri-dry-run && cd mri-dry-run
+npm install
+cp .env.example .env   # add your Presage API key
+npm run dev
+```
+
+No key? Choose "Play a recorded session" on the first screen. It is labelled as recorded the whole time. Full setup: [docs/SETUP.md](docs/SETUP.md).
+
+## Not proven
+
+- Whether practice here changes a real scan. Nobody has tested that.
+- People lying down. You practise sitting up.
+- Dark or striped clothing, which the SDK docs say to avoid.
+- Anyone other than healthy adults.
+
+How it works: [docs/SPEC.pdf](docs/SPEC.pdf). Raw proof: [evidence](evidence/README.md).
