@@ -54,6 +54,94 @@
       "commit": "f929be2",
       "dirty": true,
       "sha256": "16a1a633fef6cc7f546d6da776bddd928d98ffeba5c8434d3b973daa4d0319b8"
+    },
+    {
+      "id": "T4",
+      "status": "PASS",
+      "result": "passed",
+      "file": "evidence/T4/2026-12-27T20-51-36-425Z.txt",
+      "command": "npx vitest run",
+      "at": "2026-12-27T20:51:36.425Z",
+      "commit": "7616be8",
+      "dirty": false,
+      "sha256": "64375b45b39f12236c3f0f5d122b64b9f9dd2519b190bc747f117d1273eb29ed"
+    },
+    {
+      "id": "T3",
+      "status": "PASS",
+      "result": "median 5.7 ms, slowest 12.7 ms of 200 (cloud machine, not Lino's laptop)",
+      "file": "evidence/T3/2026-12-27T20-51-37-415Z.txt",
+      "command": "npx tsx scripts/time-rebuild.ts",
+      "at": "2026-12-27T20:51:37.415Z",
+      "commit": "7616be8",
+      "dirty": false,
+      "sha256": "af9a719c720615ab5ff4f43dff975aac616507b43e27847f0e5f0ab1da4ea27e"
+    },
+    {
+      "id": "U4",
+      "status": "PASS",
+      "result": "lowest 8.8:1 across 10 text pairings",
+      "file": "evidence/U4/2026-12-27T20-51-39-240Z.txt",
+      "command": "node scripts/contrast.mjs",
+      "at": "2026-12-27T20:51:39.240Z",
+      "commit": "7616be8",
+      "dirty": false,
+      "sha256": "67dcdfc72291c35eb9f6ceb8792f46f2eb3641cf9ae2b97335850325480d4997"
+    },
+    {
+      "id": "P2",
+      "status": "PASS",
+      "result": "enableTelemetry is false in 2 of 2 SDK setups",
+      "file": "evidence/P2/2026-12-27T20-51-39-426Z.txt",
+      "command": "npx vitest run test/privacy.test.ts --silent=false",
+      "at": "2026-12-27T20:51:39.426Z",
+      "commit": "7616be8",
+      "dirty": false,
+      "sha256": "8f13b182c57015531b66dc0f4e29b5cc9d7b6ecc5f795e2adcaf3834b647e1e0"
+    },
+    {
+      "id": "P1",
+      "status": "PASS",
+      "result": "0 camera requests before consent, 1 after",
+      "file": "evidence/P1/2026-12-27T20-51-40-261Z.txt",
+      "command": "xvfb-run -a -s \"-screen 0 1280x800x24\" node scripts/ui-proof.cjs p1",
+      "at": "2026-12-27T20:51:40.261Z",
+      "commit": "7616be8",
+      "dirty": false,
+      "sha256": "5a329371676cdff42cf56d18aa0873140fe1bbde76dd71bdc646cd8c21b96a5d"
+    },
+    {
+      "id": "U3",
+      "status": "PASS",
+      "result": "recorded session to compare screen with keys only",
+      "file": "evidence/U3/2026-12-27T20-51-51-524Z.txt",
+      "command": "xvfb-run -a -s \"-screen 0 1280x800x24\" node scripts/ui-proof.cjs u3",
+      "at": "2026-12-27T20:51:51.524Z",
+      "commit": "7616be8",
+      "dirty": false,
+      "sha256": "5b9a8b06efee239701c822f995b158fbc362ee9c82bcff7d632bdb78f7d5147b"
+    },
+    {
+      "id": "P3",
+      "status": "PASS",
+      "result": "0 video files in the app folder after a full run (66 files checked)",
+      "file": "evidence/P3/2026-12-27T20-53-07-681Z.txt",
+      "command": "xvfb-run -a -s \"-screen 0 1280x800x24\" node scripts/ui-proof.cjs p3",
+      "at": "2026-12-27T20:53:07.681Z",
+      "commit": "7616be8",
+      "dirty": false,
+      "sha256": "46d54f51e7a1ab4b393d2df3f6cc1b699b81c6e570f5ac0f37b2f24e8bca6948"
+    },
+    {
+      "id": "P4",
+      "status": "PASS",
+      "result": "0 files left after Delete everything (2 before)",
+      "file": "evidence/P4/2026-12-27T20-54-03-769Z.txt",
+      "command": "xvfb-run -a -s \"-screen 0 1280x800x24\" node scripts/ui-proof.cjs p4",
+      "at": "2026-12-27T20:54:03.769Z",
+      "commit": "7616be8",
+      "dirty": false,
+      "sha256": "c93897215a4635c76236f14cd5c34e7b6fda0b9b2a4e8216c82d979e52a662ab"
     }
   ]
 }

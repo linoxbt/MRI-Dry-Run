@@ -1,0 +1,15 @@
+claim: T4
+command: npx vitest run
+at: 2026-12-27T20:51:36.425Z
+commit: 7616be8
+exit: 0
+---
+
+ RUN  v5.1.2 /home/user/mri-dry-run
+
+
+ Test Files  2 passed (2)
+      Tests  15 passed (15)
+   Start at  20:51:36
+   Duration  392ms (tests 81%, import 11%, transform 6%, worker 2%)
+

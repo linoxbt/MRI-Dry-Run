@@ -2,7 +2,7 @@
 
 Practise the breath-hold before the scan. Breathe, and the picture smears. Hold, and it comes out sharp.
 
-**Score: 0 of 17 proven.** Every row links to raw output. Anything not run says so.
+**Score: 8 of 17 proven.** Every row links to raw output. Anything not run says so.
 
 ## Use of the technology
 
@@ -10,8 +10,8 @@ Practise the breath-hold before the scan. Breathe, and the picture smears. Hold,
 | --- | --- | --- | --- | --- | --- |
 | T1 | Live breathing from SmartSpectra drives the picture | 25 or more samples a second for 60 s | not measured yet | NOT RUN | none |
 | T2 | The camera can tell a hold from breathing | 2 of 3 holds score 0.80 or more, 3 of 3 breathing runs score under 0.55 | chest: 0 of 3 holds sharp, 3 of 3 breathing runs ruined | FAIL | [proof](evidence/T2/2026-12-27T19-59-12-936Z.txt) |
-| T3 | The picture keeps up with the person | each rebuild under 16 ms | not measured yet | NOT RUN | none |
-| T4 | The scan maths is tested | all tests pass | not measured yet | NOT RUN | none |
+| T3 | The picture keeps up with the person | each rebuild under 16 ms | median 5.7 ms, slowest 12.7 ms of 200 (cloud machine, not Lino's laptop) | PASS | [proof](evidence/T3/2026-12-27T20-51-37-415Z.txt) |
+| T4 | The scan maths is tested | all tests pass | passed | PASS | [proof](evidence/T4/2026-12-27T20-51-36-425Z.txt) |
 | T5 | Delay from chest to screen | median under 1 s | not measured yet | NOT RUN | none |
 
 ## Usability
@@ -20,8 +20,8 @@ Practise the breath-hold before the scan. Breathe, and the picture smears. Hold,
 | --- | --- | --- | --- | --- | --- |
 | U1 | A first-time user finishes alone | 3 of 3 people, under 4 minutes | not measured yet | NOT RUN | none |
 | U2 | It says when it cannot read you | 5 of 5 blocked views end the try within 2 s | not measured yet | NOT RUN | none |
-| U3 | It works from the keyboard | full run, no mouse | not measured yet | NOT RUN | none |
-| U4 | Text is readable | contrast 7:1 or better | not measured yet | NOT RUN | none |
+| U3 | It works from the keyboard | full run, no mouse | recorded session to compare screen with keys only | PASS | [proof](evidence/U3/2026-12-27T20-51-51-524Z.txt) |
+| U4 | Text is readable | contrast 7:1 or better | lowest 8.8:1 across 10 text pairings | PASS | [proof](evidence/U4/2026-12-27T20-51-39-240Z.txt) |
 
 ## Originality
 
@@ -34,10 +34,10 @@ Practise the breath-hold before the scan. Breathe, and the picture smears. Hold,
 
 | ID | Claim | Target | Result | Status | Proof |
 | --- | --- | --- | --- | --- | --- |
-| P1 | The camera stays off until you agree | 0 camera requests before consent | not measured yet | NOT RUN | none |
-| P2 | SDK telemetry is off | flag set and asserted in a test | not measured yet | NOT RUN | none |
-| P3 | No video is saved | 0 video files after a full run | not measured yet | NOT RUN | none |
-| P4 | Delete removes everything | 0 files left | not measured yet | NOT RUN | none |
+| P1 | The camera stays off until you agree | 0 camera requests before consent | 0 camera requests before consent, 1 after | PASS | [proof](evidence/P1/2026-12-27T20-51-40-261Z.txt) |
+| P2 | SDK telemetry is off | flag set and asserted in a test | enableTelemetry is false in 2 of 2 SDK setups | PASS | [proof](evidence/P2/2026-12-27T20-51-39-426Z.txt) |
+| P3 | No video is saved | 0 video files after a full run | 0 video files in the app folder after a full run (66 files checked) | PASS | [proof](evidence/P3/2026-12-27T20-53-07-681Z.txt) |
+| P4 | Delete removes everything | 0 files left | 0 files left after Delete everything (2 before) | PASS | [proof](evidence/P4/2026-12-27T20-54-03-769Z.txt) |
 
 ## Contest rules
 

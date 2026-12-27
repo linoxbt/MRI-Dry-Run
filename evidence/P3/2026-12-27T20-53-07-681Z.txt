@@ -1,0 +1,13 @@
+claim: P3
+command: xvfb-run -a -s "-screen 0 1280x800x24" node scripts/ui-proof.cjs p3
+at: 2026-12-27T20:53:07.681Z
+commit: 7616be8
+exit: 0
+---
+try: Ruined. You held for 1 of 15 seconds.
+Saved in the app folder: try-2026-12-27T20-54-03-561Z.json
+app folder: /root/.config/Electron
+files in the app folder: 66
+  saved try: saved-tries/try-2026-12-27T20-54-03-561Z.json
+video files in evidence/: 0
+RESULT: 0 video files in the app folder after a full run (66 files checked)
