@@ -21,6 +21,17 @@
       "commit": "f85ecc1",
       "dirty": true,
       "sha256": "d491b7ae4a5336dab734f177385547b300f9b09fd5ec0ffe169880eb6317e08e"
+    },
+    {
+      "id": "T2",
+      "status": "FAIL",
+      "result": "chest: 1 of 3 holds sharp, 3 of 3 breathing runs ruined",
+      "file": "evidence/T2/2026-12-27T17-22-57-222Z.txt",
+      "command": "npx tsx scripts/gate.ts evidence/sessions/g1-video-2026-12-27T17-22-51-657Z.json",
+      "at": "2026-12-27T17:22:57.222Z",
+      "commit": "fbe5674",
+      "dirty": true,
+      "sha256": "e06d23a84d987513474d2e46bb73cd85dde8257d0e6a96c54a3b5e2fd131cb28"
     }
   ]
 }
