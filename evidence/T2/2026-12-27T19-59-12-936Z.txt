@@ -1,0 +1,21 @@
+claim: T2
+command: npx tsx scripts/gate.ts evidence/sessions/g1-video-2026-12-27T19-59-08-747Z.json
+at: 2026-12-27T19:59:12.936Z
+commit: f929be2 (uncommitted changes)
+exit: 1
+---
+chest: breath size 10.7 from 14 breaths
+  hold 1: 0.44 ruined
+  hold 2: 0.50 ruined
+  hold 3: 0.65 some blur
+  breathing 1: 0.29 ruined
+  breathing 2: 0.38 ruined
+  breathing 3: 0.38 ruined
+belly: breath size 3.98 from 5 breaths
+  hold 1: 0.43 ruined
+  hold 2: 0.45 ruined
+  hold 3: NaN some blur
+  breathing 1: 0.58 some blur
+  breathing 2: 0.46 ruined
+  breathing 3: 0.40 ruined
+RESULT: chest: 0 of 3 holds sharp, 3 of 3 breathing runs ruined

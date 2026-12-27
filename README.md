@@ -9,7 +9,7 @@ Practise the breath-hold before the scan. Breathe, and the picture smears. Hold,
 | ID | Claim | Target | Result | Status | Proof |
 | --- | --- | --- | --- | --- | --- |
 | T1 | Live breathing from SmartSpectra drives the picture | 25 or more samples a second for 60 s | not measured yet | NOT RUN | none |
-| T2 | The camera can tell a hold from breathing | 2 of 3 holds score 0.80 or more, 3 of 3 breathing runs score under 0.55 | chest: 0 of 3 holds sharp, 3 of 3 breathing runs ruined | FAIL | [proof](evidence/T2/2026-12-27T19-40-50-621Z.txt) |
+| T2 | The camera can tell a hold from breathing | 2 of 3 holds score 0.80 or more, 3 of 3 breathing runs score under 0.55 | chest: 0 of 3 holds sharp, 3 of 3 breathing runs ruined | FAIL | [proof](evidence/T2/2026-12-27T19-59-12-936Z.txt) |
 | T3 | The picture keeps up with the person | each rebuild under 16 ms | not measured yet | NOT RUN | none |
 | T4 | The scan maths is tested | all tests pass | not measured yet | NOT RUN | none |
 | T5 | Delay from chest to screen | median under 1 s | not measured yet | NOT RUN | none |
