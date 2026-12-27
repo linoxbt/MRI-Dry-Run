@@ -13,7 +13,7 @@ Rerun any proof with `npm run evidence -- <ID> "<command>"`. Failed runs stay; t
 - U2: not run yet
 - U3: `xvfb-run -a -s "-screen 0 1280x800x24" node scripts/ui-proof.cjs u3`
 - U4: `node scripts/contrast.mjs`
-- O1: not run yet
+- O1: `node scripts/check-tag.mjs`
 - O2: not run yet
 - P1: `xvfb-run -a -s "-screen 0 1280x800x24" node scripts/ui-proof.cjs p1`
 - P2: `npx vitest run test/privacy.test.ts --silent=false`

@@ -1,0 +1,11 @@
+claim: O1
+command: node scripts/check-tag.mjs
+at: 2026-12-27T21:49:51.940Z
+commit: 0d8857e
+exit: 1
+---
+checked on: 2026-12-27T21:49:52.238Z
+posts under #presagechallenge: 427
+  Dec 27  Keepstill lets you practise an MRI scan at home and undo a head turn  https://dev.to/0xaje/keepstill-lets-you-practise-an-mri-scan-at-home-and-undo-a-head-turn-4okf
+  Nov 22  VITALIS: Your local scanning and reminder website.  https://dev.to/toluwaloju0/vitalis-your-local-scanning-and-reminder-website-280o
+RESULT: 2 other posts mention MRI, scan or breath-hold, of 427 checked

@@ -153,6 +153,17 @@
       "commit": "1fa5fa8",
       "dirty": false,
       "sha256": "29f727725953ab0dfd0be7c9475a0b979cd0b10b16e6dcc7742fe237be94b94e"
+    },
+    {
+      "id": "O1",
+      "status": "FAIL",
+      "result": "2 other posts mention MRI, scan or breath-hold, of 427 checked",
+      "file": "evidence/O1/2026-12-27T21-49-51-940Z.txt",
+      "command": "node scripts/check-tag.mjs",
+      "at": "2026-12-27T21:49:51.940Z",
+      "commit": "0d8857e",
+      "dirty": false,
+      "sha256": "c29c98b9d5aa0421cafed11945ce554eec6b9e981fa629ae1f1d8460214daf30"
     }
   ]
 }

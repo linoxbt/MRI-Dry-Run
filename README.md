@@ -27,7 +27,7 @@ Practise the breath-hold before the scan. Breathe, and the picture smears. Hold,
 
 | ID | Claim | Target | Result | Status | Proof |
 | --- | --- | --- | --- | --- | --- |
-| O1 | No other entry under the tag does this | titles and descriptions checked on the day | not measured yet | NOT RUN | none |
+| O1 | No other entry under the tag does this | titles and descriptions checked on the day | 2 other posts mention MRI, scan or breath-hold, of 427 checked | FAIL | [proof](evidence/O1/2026-12-27T21-49-51-940Z.txt) |
 | O2 | Closest product compared | MyMRI listing checked and dated | not measured yet | NOT RUN | none |
 
 ## Consent and data

@@ -1,16 +1,16 @@
 ## What I Built
 
-Parts of MRI scans get redone when patients move or breathe at the wrong moment: in one hospital's week of exams, 19.8% had repeated sequences ([RSNA](https://www.rsna.org/news/2021/april/ydia-andre)).
+MRI scans get partly redone when patients move or breathe at the wrong moment: in one hospital's week of exams, 19.8% had repeated sequences ([RSNA](https://www.rsna.org/news/2021/april/ydia-andre)).
 
 MRI Dry Run is a desktop app for practising the breath-hold before a scan. You hear scanner noise and a voice says breathe in, breathe out, hold. While you hold, the app collects an invented body picture line by line from your chest movement, so if you breathe, you watch the picture smear.
 
-MyMRI by Bayer already gives timed breath-hold exercises at home. Its App Store listing mentions no camera or check on the hold. I found no other product that shows you what your own breath does to the picture.
+Two things come close. MyMRI by Bayer gives timed breath-hold exercises at home, and its App Store listing mentions no camera or check on the hold. [Keepstill by 0xaje](https://dev.to/0xaje/keepstill-lets-you-practise-an-mri-scan-at-home-and-undo-a-head-turn-4okf), posted under this tag the same day, also builds a picture from webcam movement, mostly head movement, and lets you undo one movement. MRI Dry Run is only about the breath-hold: the scanner's breathe in, breathe out, hold, and a verdict on the picture.
 
 ## Demo
 
 VIDEO LINK HERE
 
-Two tries from the app's recorded session, my own breathing played through SmartSpectra:
+Two tries from the recorded session:
 
 ![Breathing during the scan: ruined](still-ruined.png)
 
@@ -20,11 +20,11 @@ Two tries from the app's recorded session, my own breathing played through Smart
 
 [github.com/linoxbt/mri-dry-run](https://github.com/linoxbt/mri-dry-run)
 
-The README is a scorecard. Every claim has a target, a result and a link to the raw output that proves it. It reads 9 of 17 proven today.
+The README is a scorecard. Every claim links to the raw output that proves it. It reads 9 of 17 proven today.
 
 No key? Choose "Play a recorded session". It is labelled RECORDED SESSION, NOT LIVE throughout.
 
-Credits: [Presage SmartSpectra](https://presagetech.com/smartspectra-sdk/) does all the camera work. [DRY STATIC by chintanonweb](https://dev.to/chintanonweb/i-built-a-breath-hold-trainer-that-does-not-trust-the-stopwatch-4236) for its findings on how the signal settles at the start of a hold and on gaps in the signal.
+Credits: [Presage SmartSpectra](https://presagetech.com/smartspectra-sdk/) does the camera work. [DRY STATIC by chintanonweb](https://dev.to/chintanonweb/i-built-a-breath-hold-trainer-that-does-not-trust-the-stopwatch-4236) for its findings on how the signal settles at the start of a hold and on gaps in the signal.
 
 ## How It Responds to Human Signals
 
@@ -36,7 +36,7 @@ A 35-second warm-up learns the size of one normal breath. Then each sample becom
 2. Subtract where the chest was when the hold began. That reference follows the chest as it settles for 8 seconds, then freezes.
 3. Divide by the size of a normal breath and multiply by 8 pixels, for illustration.
 
-A scanner collects a picture as 256 lines of data over several seconds. Line k is collected at k/256 of the hold, shifted by your shift at that moment, and the picture is rebuilt with a 2D Fourier transform. Hold still and the lines agree. Breathe and they disagree, and the picture ghosts. There is no blur filter. If there is no signal for 1.5 seconds, or the camera view is bad for 1.5 seconds, the app says "I couldn't see your chest, so this try doesn't count" and never guesses.
+A scanner collects a picture as 256 lines of data over several seconds. Line k is collected at k/256 of the hold, shifted by your shift at that moment, and the picture is rebuilt with a 2D Fourier transform. Hold still and the lines agree. Breathe and they disagree, and the picture ghosts. There is no blur filter. If the signal stops or the view is bad for 1.5 seconds, the app says "I couldn't see your chest, so this try doesn't count" and never guesses.
 
 **The hold test.** Before building screens I set a pass mark: in one recording, 2 of 3 holds score 0.80 or more and all 3 breathing runs score under 0.55. I have no webcam laptop yet, so I filmed myself on a phone and played the videos through SmartSpectra on a cloud machine, with talking detection off.
 
@@ -47,15 +47,15 @@ A scanner collects a picture as 256 lines of data over several seconds. Line k i
 | 2, full-quality file | 0.29, 0.38, 0.38 | 0.44, 0.50, 0.65 | FAIL |
 | 3 | 0.19, 0.26, 0.21 | 0.54, 0.36, 0.29 | FAIL |
 
-Breathing ruined the picture in all 9 breathing runs that had a signal. A hold reached 0.80 once, on the compressed copy, and the same hold scored 0.65 on the full-quality file. The camera clearly sees breathing, but these recordings did not show a clean enough hold. The README row stays FAIL with every run linked. A live webcam run will be added next to them.
+Breathing ruined the picture in all 9 breathing runs that had a signal. A hold reached 0.80 once, on the compressed copy, and the same hold scored 0.65 on the full-quality file. The camera clearly sees breathing, but these recordings did not show a clean enough hold. Keepstill's author saw the same on a webcam: still holds overlapped with breaths. The README row stays FAIL with every run linked. A live webcam run will be added next to them.
 
 ## Prize Categories
 
 Accessibility or Wellbeing.
 
-It is for people with an MRI booked who want a private place to practise the hold. In one study of 126 patients, nurses checked practice holds by watching and feeling the belly. This lets you practise alone, at home.
+It is for people with an MRI booked who want a private place to practise the hold. In one study of 126 patients, nurses checked practice holds by watching and feeling the belly. This lets you practise alone.
 
-The text is large, and the lowest contrast in the app is 8.8 to 1. Every voice line is also on screen, and the hold has a countdown. The whole run works from the keyboard. Scanner noise starts at 30% with mute and volume on screen before it plays. Results are three plain words and the seconds you held. There are no streaks, badges or rankings.
+Text is large, with contrast of at least 8.8 to 1. Every voice line is also on screen, and the hold has a countdown. The whole run works from the keyboard. Scanner noise starts at 30% with mute and volume on screen before it plays. Results are three plain words and the seconds you held. There are no streaks, badges or rankings.
 
 ## Consent and Data Handling
 
