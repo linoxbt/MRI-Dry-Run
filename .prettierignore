@@ -1,0 +1,12 @@
+# Copied from the spec's Appendix A: keep exactly as printed.
+src/core/
+src/renderer/src/signal.ts
+src/main/index.ts
+src/preload/index.ts
+scripts/gate.ts
+scripts/evidence.mjs
+scripts/scorecard.mjs
+scripts/check-words.mjs
+test/
+src/renderer/src/recorded/
+evidence/

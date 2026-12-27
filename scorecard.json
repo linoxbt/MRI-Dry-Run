@@ -16,11 +16,7 @@
           "The camera can tell a hold from breathing",
           "2 of 3 holds score 0.80 or more, 3 of 3 breathing runs score under 0.55"
         ],
-        [
-          "T3",
-          "The picture keeps up with the person",
-          "each rebuild under 16 ms"
-        ],
+        ["T3", "The picture keeps up with the person", "each rebuild under 16 ms"],
         ["T4", "The scan maths is tested", "all tests pass"],
         ["T5", "Delay from chest to screen", "median under 1 s"]
       ]
@@ -28,16 +24,8 @@
     {
       "name": "Usability",
       "rows": [
-        [
-          "U1",
-          "A first-time user finishes alone",
-          "3 of 3 people, under 4 minutes"
-        ],
-        [
-          "U2",
-          "It says when it cannot read you",
-          "5 of 5 blocked views end the try within 2 s"
-        ],
+        ["U1", "A first-time user finishes alone", "3 of 3 people, under 4 minutes"],
+        ["U2", "It says when it cannot read you", "5 of 5 blocked views end the try within 2 s"],
         ["U3", "It works from the keyboard", "full run, no mouse"],
         ["U4", "Text is readable", "contrast 7:1 or better"]
       ]
@@ -56,11 +44,7 @@
     {
       "name": "Consent and data",
       "rows": [
-        [
-          "P1",
-          "The camera stays off until you agree",
-          "0 camera requests before consent"
-        ],
+        ["P1", "The camera stays off until you agree", "0 camera requests before consent"],
         ["P2", "SDK telemetry is off", "flag set and asserted in a test"],
         ["P3", "No video is saved", "0 video files after a full run"],
         ["P4", "Delete removes everything", "0 files left"]
