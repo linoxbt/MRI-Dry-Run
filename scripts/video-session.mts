@@ -96,53 +96,86 @@ for (let i = 0; i + WIN <= audio.length; i += WIN) {
 }
 const loud = [...frames.map((f) => f.tone)].sort((a, b) => a - b);
 const floor = loud[Math.floor(loud.length * 0.99)]! * 0.05;
+// A beep heard through a room breaks up a little (echo, a phone's limiter), so gaps of up to
+// 60 ms inside one beep are joined, and a beep must last at least 60 ms.
 const blobs: { at: number; secs: number }[] = [];
-let run = 0;
-frames.forEach((f, i) => {
-  const on = f.tone > floor && f.ratio > 0.5;
-  if (on) run++;
-  if ((!on || i === frames.length - 1) && run) {
-    if (run >= 5) blobs.push({ at: ((i - run) * WIN) / RATE, secs: (run * WIN) / RATE });
-    run = 0;
-  }
-});
-// Phones can drop quiet beeps, including the long start beep. Every beep comes from one audio
-// clock, so try each tone against each step as the anchor and keep the offset most beeps agree on.
-const match = (z: number) => {
-  const d: number[] = [];
-  for (const s of schedule.steps) {
-    const hit = blobs.find((b) => Math.abs(b.at - (z + s.t)) < 0.4);
-    if (hit) d.push(hit.at - s.t);
-  }
-  return d.sort((a, b) => a - b);
+let runStart = -1,
+  runEnd = -1;
+const flush = () => {
+  if (runStart >= 0 && runEnd - runStart + 1 >= 3)
+    blobs.push({ at: (runStart * WIN) / RATE, secs: ((runEnd - runStart + 1) * WIN) / RATE });
+  runStart = runEnd = -1;
 };
-// Rounds repeat every 82 s, so a recording that lost its early beeps can fit two offsets
-// equally well. The whole protocol was filmed, so only offsets that keep it inside the video count.
+frames.forEach((f, i) => {
+  if (!(f.tone > floor && f.ratio > 0.2)) return;
+  if (runStart >= 0 && i - runEnd > 4) flush();
+  if (runStart < 0) runStart = i;
+  runEnd = i;
+});
+flush();
+
+// Each step is placed at its own beep, because that is what the person heard and followed.
+// A phone browser can pause its audio clock while the screen sleeps, so the offset between the
+// schedule and the video may grow during the test. Walk the steps in order and let the offset
+// move by at most 0.5 s from one beep to the next.
 const scheduleEnd = schedule.steps.at(-1)!.t + schedule.steps.at(-1)!.secs;
-let diffs: number[] = [];
-for (const b of blobs)
-  for (const s of schedule.steps) {
-    const z = b.at - s.t;
-    if (z < -0.5 || z + scheduleEnd > duration + 1) continue;
-    const d = match(z);
-    const spreadOf = (x: number[]) => x.at(-1)! - x[0]!;
-    if (d.length > diffs.length || (d.length === diffs.length && d.length && spreadOf(d) < spreadOf(diffs)))
-      diffs = d;
+interface Fit {
+  starts: number[];
+  found: boolean[];
+  matched: number;
+  moved: number;
+  z0: number;
+  z1: number;
+}
+const walk = (z0: number): Fit => {
+  let z = z0,
+    after = -1,
+    moved = 0;
+  const starts: number[] = [],
+    found: boolean[] = [];
+  for (const st of schedule.steps) {
+    const want = st.t + z;
+    let hit: { at: number } | undefined;
+    for (const b of blobs)
+      if (b.at > after && Math.abs(b.at - want) <= 0.5 && (!hit || Math.abs(b.at - want) < Math.abs(hit.at - want))) hit = b;
+    if (hit) {
+      moved += Math.abs(hit.at - want);
+      z = hit.at - st.t;
+      after = hit.at + 0.05;
+    }
+    starts.push(hit ? hit.at : want);
+    found.push(!!hit);
   }
-const zero = diffs[diffs.length >> 1] ?? 0;
-const spread = diffs.length ? diffs.at(-1)! - diffs[0]! : 0;
-const unmatched = blobs.length - diffs.length;
+  return { starts, found, matched: found.filter(Boolean).length, moved, z0, z1: z };
+};
+// Rounds repeat every 82 s, so a recording that lost its early beeps can fit two offsets.
+// The whole protocol was filmed, so only fits that keep it inside the video count.
+let fit: Fit | undefined;
+for (const bl of blobs)
+  for (const st of schedule.steps) {
+    const f = walk(bl.at - st.t);
+    if (f.z0 < -0.5 || f.z1 + scheduleEnd > duration + 1) continue;
+    if (!fit || f.matched > fit.matched || (f.matched === fit.matched && f.moved < fit.moved)) fit = f;
+  }
+const matched = fit?.matched ?? 0;
 console.log(
-  `beeps: ${diffs.length} of ${schedule.steps.length} found where expected, ${unmatched} other tones, ` +
-    `schedule starts at ${zero.toFixed(2)} s, spread ${spread.toFixed(2)} s`,
+  `beeps: ${matched} of ${schedule.steps.length} found in order, ${blobs.length - matched} other tones` +
+    (fit ? `, offset ${fit.z0.toFixed(2)} s at the start and ${fit.z1.toFixed(2)} s at the end` : ''),
 );
-// Six beeps cover at least two different steps' gaps, which pins the schedule to one offset.
-if (diffs.length < 6 || spread > 0.3) {
+if (!fit || matched < 6) {
   console.error('RESULT: too few beeps matched the schedule, so the spans are not trusted');
   process.exit(1);
 }
-const at = (s: Step): Span => ({ from: zero + s.t, to: zero + s.t + s.secs });
-const of = (kind: string) => schedule.steps.filter((s) => s.kind === kind).map(at);
+const steps = schedule.steps.map((st, i) => ({
+  kind: st.kind,
+  from: fit!.starts[i]!,
+  to: i + 1 < schedule.steps.length ? fit!.starts[i + 1]! : fit!.starts[i]! + st.secs,
+  beepFound: fit!.found[i]!,
+}));
+for (const st of steps)
+  if (st.kind === 'hold' || st.kind === 'breathing')
+    console.log(`  ${st.kind.padEnd(9)} ${st.from.toFixed(2)} to ${st.to.toFixed(2)} s${st.beepFound ? '' : ' (start beep missing, placed by the schedule)'}`);
+const of = (kind: string) => steps.filter((st) => st.kind === kind).map(({ from, to }) => ({ from, to }));
 const spans = { settleIn: of('settleIn')[0]!, breathing: of('breathing'), holds: of('hold') };
 if (spans.settleIn.to > duration || spans.holds.at(-1)!.to > duration) {
   console.error('RESULT: the video ends before the last hold does');
@@ -227,7 +260,7 @@ const session = {
     seconds: duration,
     fps,
   },
-  beeps: { matched: diffs.length, expected: schedule.steps.length, scheduleStart: zero, spread },
+  beeps: { matched, expected: schedule.steps.length, offsetAtStart: fit.z0, offsetAtEnd: fit.z1, steps },
   duplicates,
   ...spans,
   chest,
