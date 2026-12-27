@@ -2,7 +2,7 @@
 
 Practise the breath-hold before the scan. Breathe, and the picture smears. Hold, and it comes out sharp.
 
-**Score: 8 of 17 proven.** Every row links to raw output. Anything not run says so.
+**Score: 9 of 17 proven.** Every row links to raw output. Anything not run says so.
 
 ## Use of the technology
 
@@ -44,7 +44,7 @@ Practise the breath-hold before the scan. Breathe, and the picture smears. Hold,
 | ID | Claim | Target | Result | Status | Proof |
 | --- | --- | --- | --- | --- | --- |
 | R1 | Every entry requirement is met | all items on the checklist | not measured yet | NOT RUN | none |
-| W1 | Plain writing | 0 banned words | not measured yet | NOT RUN | none |
+| W1 | Plain writing | 0 banned words | passed | PASS | [proof](evidence/W1/2026-12-27T21-01-44-830Z.txt) |
 
 ## Notes on the rows
 
