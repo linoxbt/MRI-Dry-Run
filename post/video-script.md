@@ -21,6 +21,22 @@ The screen footage comes from the app playing the recorded session: your own bre
 | 1:50 | Code: signal.ts, then scan.ts where each sample shifts a line | "SmartSpectra gives me my chest movement. Each line of the picture is shifted by it." |
 | 2:03 | README scorecard: the T2 row and the note under it, then the Delete everything button | "Every claim has a file behind it. The hold test has failed so far, and the scorecard says so. This has not been tested with patients." |
 
+Raw footage for this version was recorded from the app on 27 December: 2 minutes 23 seconds, real time, no cuts, no sound (the machine it was filmed on has no audio device, so add your voice and captions). It is not in the repo, because video files stay out of it. Where things happen in it:
+
+| Footage time | What is on screen |
+| --- | --- |
+| 0:01 | First screen |
+| 0:04 | Consent screen, "Turn on the camera" grey |
+| 0:11 | Back to the first screen |
+| 0:13 | Recorded session starts: banner and warm-up (cut about 30 s here and label it) |
+| 0:48 | Ready screen |
+| 0:52 to 1:13 | First scan, Breathing run 1, ends "Ruined. You held for 1 of 15 seconds." |
+| 1:21 to 1:41 | Second scan, Hold 3, ends "Some blur. You held for 15 seconds." |
+| 1:46 | Compare screen |
+| 1:58 to 2:16 | Third try, Hold 1, ends "I couldn't see your chest, so this try doesn't count." |
+
+The code and README shots at the end are not in the footage. Record those on your phone or with a screenshot.
+
 Check before you record the voice:
 
 - The results in the replay must match what you say. Breathing run 1 ends Ruined, Hold 3 ends Some blur, and Hold 1 ends on "I couldn't see your chest". Watch the footage before you record.
