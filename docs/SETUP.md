@@ -106,3 +106,18 @@ npx electron-vite build && node scripts/ui-proof.cjs u3
 Modes: `u3` keyboard only, `p1` camera requests before consent, `p3` video files after a run, `p4` files left after Delete everything. On Linux without a screen, put `xvfb-run -a` in front.
 
 `npx electron-vite dev -- --recorder` opens the bare G1 recorder used for the hold test. `scripts/video-session.mts` runs the same test from a phone video, for people without a webcam machine.
+
+## Proofs that need you
+
+Some rows can only be proven by you. The scripts read your files and never write them.
+
+| Row | You make | Then run |
+| --- | --- | --- |
+| T1, T5 | A live session: `npx electron-vite dev -- --recorder`, then follow the voice | `node scripts/read-session.mjs evidence/sessions/<file>.json` and the same with `--delay` |
+| U1 | `evidence/notes/U1.json`: three people, first initial, minutes taken, outcome | `node scripts/read-notes.mjs U1` |
+| U2 | `evidence/notes/U2.json`: cover the camera, leave, turn off the light, cover your chest, talk | `node scripts/read-notes.mjs U2` |
+| O2 | `evidence/notes/O2.json`: link, date, what the MyMRI listing says | `node scripts/read-notes.mjs O2` |
+| R1 | `evidence/notes/R1.json`: section 2 of the spec as a tick list, with links | `node scripts/read-notes.mjs R1` |
+| O1 | Nothing. Read the list it prints | `node scripts/check-tag.mjs <your DEV username>` |
+
+The shape of each notes file is at the top of `scripts/read-notes.mjs`. Run each through `npm run evidence -- <ID> "<command>"` so it lands in the scorecard.

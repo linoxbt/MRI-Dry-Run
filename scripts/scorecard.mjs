@@ -60,10 +60,26 @@ for (const h of [
 ])
   if (new RegExp(`^#+ .*\\b${h}\\b`, 'im').test(md))
     problems.push(`README has a "${h}" heading. It is a scorecard.`);
+// evidence/README.md: how to rerun each proof, one line per ID, from the latest run in the manifest.
+const ids = card.groups.flatMap((g) => g.rows.map(([id]) => id));
+const evidenceMd = [
+  '# Evidence',
+  'Written by `npm run scorecard` from manifest.json. Nobody edits this folder by hand.',
+  'Rerun any proof with `npm run evidence -- <ID> "<command>"`. Failed runs stay; the manifest lists every run.',
+  ids.map((id) => `- ${id}: ${latest[id] ? `\`${latest[id].command}\`` : 'not run yet'}`).join('\n'),
+  'sessions/ holds raw breathing recordings of Lino. notes/ holds what Lino saw, in his words.',
+]
+  .join('\n\n')
+  .concat('\n');
 if (process.argv.includes('--check')) {
+  if (!existsSync('evidence/README.md') || readFileSync('evidence/README.md', 'utf8') !== evidenceMd)
+    problems.push('evidence/README.md does not match the manifest. Run: npm run scorecard');
   if (!existsSync('README.md') || readFileSync('README.md', 'utf8') !== md)
     problems.push('README.md does not match the evidence. Run: npm run scorecard');
-} else writeFileSync('README.md', md);
+} else {
+  writeFileSync('README.md', md);
+  writeFileSync('evidence/README.md', evidenceMd);
+}
 problems.forEach((p) => console.log(p));
 console.log(`${pass} of ${total} proven, ${problems.length} problems`);
 process.exit(problems.length ? 1 : 0);
