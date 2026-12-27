@@ -43,6 +43,34 @@ Check before you record the voice:
 - Never say the hold came out sharp in this version. It did not.
 - The contest asks for a video that clearly shows the SDK and the live signal. This version shows the SDK working on recorded breathing, and says so. Judges may score that lower than a live run.
 
+### Narrated cut (made 27 December)
+
+A finished cut of this version exists: 2 minutes 57 seconds, 1920 by 1080, with a voiceover and burned-in captions, and a caption file beside it. It is the uncut app footage from the table above (the warm-up is not cut), between a 13 second title card and a 22 second closing card in the app's own style. It has no code or README shots.
+
+The voice is generated, not recorded: Kokoro-82M, voice af_heart, run on the build machine. Kokoro is not part of the app and is not in package.json. Say in the post that the voiceover is generated.
+
+| Time | Over | Narration |
+| --- | --- | --- |
+| 0:01 | Title card | Many MRI scans ask you to hold your breath while the scanner builds the picture. If you breathe, the picture blurs. |
+| 0:08 | Title card | MRI Dry Run lets you practise that hold at home, with a webcam. |
+| 0:17 | App | First, a consent screen. The picture is invented, not a scan of you. Breathing is worked out on this computer, and nothing is saved unless you press Save. |
+| 0:26 | App | This is a recorded session. It is Lino's own breathing, filmed on a phone and played through the SmartSpectra SDK. The banner says so the whole time. |
+| 0:38 | App | During the warm-up, SmartSpectra reads the chest and the belly. The app learns the size of a normal breath, and follows whichever line moves more. |
+| 0:48 | App | The readout shows the source, the signal, the hold length, and how many lines of the picture are collected. |
+| 1:01 | App | Pick a hold length and a try. The app says: breathe in, breathe out, hold. |
+| 1:11 | App | The picture is built from two hundred and fifty six lines, collected during the hold. Each line is shifted by how far the chest has moved. In this try, Lino kept breathing, so the lines land in different places. |
+| 1:26 | App | Ruined. Breathing smeared the picture. |
+| 1:34 | App | Now a real hold. |
+| 1:40 | App | The chest barely moves, so the lines stack up. The app says, good, stay like that, and the countdown runs. |
+| 1:54 | App | Some blur. Even the best recorded hold let a little movement in. |
+| 1:60 | App | Compare puts two tries side by side: breathing on the left, the hold on the right. That difference is the point of the app: seeing what your own breath does to the picture. |
+| 2:11 | App | Not every try can be scored. |
+| 2:18 | App | If the camera loses the chest for more than a second and a half, the app says so and does not count the try, instead of guessing. |
+| 2:36 | Closing card | Where it stands. On these phone recordings, breathing smeared the picture in nine runs out of nine. Only one hold of eight reached the sharp mark, and it did not hold up on the full-quality file. |
+| 2:48 | Closing card | So the hold test is still marked as failed, until a live webcam run. This is practice only. Follow your clinic's instructions. |
+
+The closing card shows: breathing runs that smeared, 9 of 9. Holds that came out sharp, 1 of 8, not on the full-quality file. Hold test (T2), FAIL until a live webcam run. Source of these runs, phone videos through SmartSpectra.
+
 ## Live version (laptop with a webcam)
 
 This is the spec's shot list. Record it only on a machine the SDK supports.

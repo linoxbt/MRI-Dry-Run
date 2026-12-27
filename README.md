@@ -20,7 +20,7 @@ Practise the breath-hold before the scan. Breathe, and the picture smears. Hold,
 | --- | --- | --- | --- | --- | --- |
 | U1 | A first-time user finishes alone | 3 of 3 people, under 4 minutes | not measured yet | NOT RUN | none |
 | U2 | It says when it cannot read you | 5 of 5 blocked views end the try within 2 s | not measured yet | NOT RUN | none |
-| U3 | It works from the keyboard | full run, no mouse | recorded session to compare screen with keys only | PASS | [proof](evidence/U3/2026-12-27T22-36-14-937Z.txt) |
+| U3 | It works from the keyboard | full run, no mouse | recorded session to compare screen with keys only | PASS | [proof](evidence/U3/2026-12-27T22-56-18-837Z.txt) |
 | U4 | Text is readable | contrast 7:1 or better | lowest 7.9:1 across 11 text pairings | PASS | [proof](evidence/U4/2026-12-27T22-36-03-626Z.txt) |
 
 ## Originality

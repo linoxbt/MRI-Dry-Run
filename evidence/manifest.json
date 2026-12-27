@@ -219,6 +219,17 @@
       "commit": "d6cc8e9",
       "dirty": false,
       "sha256": "49ee1f2407b4331ea4d90b5d4deac7a52a773509155b423076df439677c0b5d8"
+    },
+    {
+      "id": "U3",
+      "status": "PASS",
+      "result": "recorded session to compare screen with keys only",
+      "file": "evidence/U3/2026-12-27T22-56-18-837Z.txt",
+      "command": "xvfb-run -a -s \"-screen 0 1280x800x24\" node scripts/ui-proof.cjs u3",
+      "at": "2026-12-27T22:56:18.837Z",
+      "commit": "3f46721",
+      "dirty": true,
+      "sha256": "5ebf3b91498cf4588253dbf994932ec6c171d2ae6a58a075aebbd18d8e7bb88d"
     }
   ]
 }

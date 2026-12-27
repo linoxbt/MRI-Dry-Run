@@ -327,7 +327,7 @@
       #compareWrap {
         display: grid;
         grid-template-columns: 320px 320px;
-        gap: 64px;
+        gap: 14px 64px;
       }
       #compareWrap[hidden],
       [hidden] {
@@ -342,6 +342,11 @@
         font-size: 22px;
         margin: 12px 0 0;
         max-width: 320px;
+      }
+      #compareWrap p.note {
+        max-width: none;
+        font-size: 16px;
+        margin: 0;
       }
       #compareWrap p.fig {
         font-size: 16px;
