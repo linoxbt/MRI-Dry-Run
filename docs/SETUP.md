@@ -91,7 +91,7 @@ Nothing is saved unless you press **Save this**. A save is one JSON file with th
 
 ## The web page
 
-https://mri-dry-run.netlify.app plays the recorded session in a browser. It is the same screens, built with `npm run build:web` (`vite.web.config.ts`). The web build has no SmartSpectra SDK and no API key: `signal.web.ts` stands in for the SDK bridge, so the page offers only "Play a recorded session". It stores nothing, so Save and Delete everything are left out.
+https://mri-dry-run.netlify.app opens on a landing page (`src/renderer/landing.html`) that explains the app, has a hands-on picture demo and links to the player. The demo rebuilds the invented picture with the app's own scan maths from a simulated chest movement, and says so on the page. The player at `app.html` plays the recorded session in a browser. It is the same screens, built with `npm run build:web` (`vite.web.config.ts`, then `scripts/web-pages.mjs` names the two pages). The web build has no SmartSpectra SDK and no API key: `signal.web.ts` stands in for the SDK bridge, so the page offers only "Play a recorded session". It stores nothing, so Save and Delete everything are left out.
 
 To update it, build and upload only the built files. Do not run a Netlify deploy from the repo folder, because it uploads that folder and `.env` holds your key.
 
@@ -100,6 +100,8 @@ npm run build:web
 ```
 
 Then copy `dist-web` and a `netlify.toml` that publishes it into an empty folder, and deploy from there.
+
+The landing page plays the narrated demo from `demo/` (the video, a caption file and a poster). Video files stay out of the repo, so add that folder to the copy before you deploy. Without it the page still works, and the player shows an empty frame.
 
 ## Checks and proofs
 

@@ -10,5 +10,13 @@ export default defineConfig({
   resolve: {
     alias: [{ find: /^\.\/signal$/, replacement: resolve(__dirname, 'src/renderer/src/signal.web.ts') }],
   },
-  build: { outDir: resolve(__dirname, 'dist-web'), emptyOutDir: true },
+  build: {
+    outDir: resolve(__dirname, 'dist-web'),
+    emptyOutDir: true,
+    // Two pages: the landing page and the recorded-session player. scripts/web-pages.mjs then
+    // makes the landing page index.html and the player app.html.
+    rollupOptions: {
+      input: { landing: resolve(__dirname, 'src/renderer/landing.html'), app: resolve(__dirname, 'src/renderer/index.html') },
+    },
+  },
 });
