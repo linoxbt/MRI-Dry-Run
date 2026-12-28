@@ -245,6 +245,6 @@ video?.querySelector("source")?.addEventListener("error", () => {
   const note = document.createElement("p");
   note.className = "note";
   note.textContent =
-    "The demo video is not part of this build. It plays on mri-dry-run.netlify.app.";
+    "This copy of the page was built without the demo video file. The README links to the demo.";
   video.replaceWith(note);
 });

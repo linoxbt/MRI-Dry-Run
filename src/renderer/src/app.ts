@@ -102,6 +102,7 @@ let run: ScanRun | null = null;
 let recordedTry: RecordedTry | null = null;
 let restUntil = 0;
 const tries: TryResult[] = [];
+let tryNumber = 0; // tries in this session; the list itself is capped
 const warm = { chest: [] as Sample[], belly: [] as Sample[], t0: 0 };
 const lines = { chest: [] as Sample[], belly: [] as Sample[] };
 let tick = 0;
@@ -111,12 +112,11 @@ const feed: Feed = {
   chest: (s) => onSample("chest", s),
   belly: (s) => onSample("belly", s),
   rate: (stable) => (rateStable = stable),
-  view: (ok, code, h) => {
+  view: (ok, code, _h) => {
     if (ok && !viewOk) viewOkSince = now();
     viewOk = ok;
-    hint = ok
-      ? ""
-      : HINTS[code] || h || "Sit still in the middle of the picture.";
+    // Our own words only: the SDK's hint text is written for developers.
+    hint = ok ? "" : HINTS[code] || "Sit still in the middle of the picture.";
     run?.guard.validation(ok, now());
   },
   talking: (on) => (talking = on),
@@ -124,10 +124,16 @@ const feed: Feed = {
     running = s === RUNNING;
     statusWord = source?.recorded ? "replaying" : (STATUS[s] ?? String(s));
     // Spec section 6: treat status 5 as failure, even when no error event comes with it.
-    if (s === FAILED && source && !source.recorded && state !== "error")
-      showError(
-        "SmartSpectra stopped working. Check the camera and the internet, then try again.",
-      );
+    // Wait half a second first: an error event with a code says more, and 13 has its own path.
+    if (s === FAILED && source && !source.recorded && state !== "error") {
+      const mine = gen;
+      setTimeout(() => {
+        if (mine === gen && state !== "error")
+          showError(
+            "SmartSpectra stopped working. Check the camera and the internet, then try again.",
+          );
+      }, 500);
+    }
   },
   stream: (s) => {
     const v = $<HTMLVideoElement>("cam");
@@ -336,6 +342,7 @@ function screen(o: {
   buttons?: Btn[];
   extra?: HTMLElement | null;
 }) {
+  deleteArmedUntil = 0; // a press of Delete everything on one screen never carries to the next
   const label = EYEBROW[state];
   const step = /^(\d\d) /.exec(label)?.[1];
   $("eyebrow").replaceChildren(label);
@@ -492,7 +499,13 @@ async function framing() {
   framingScreen();
   stopSource();
   const mine = gen;
-  const key = await window.dryrun!.apiKey();
+  let key = "";
+  try {
+    key = await window.dryrun!.apiKey();
+  } catch {
+    if (mine === gen) showError("The app could not read its settings. Close it and open it again.");
+    return;
+  }
   if (mine !== gen || state !== "framing") return; // Esc was pressed while we waited
   if (!key)
     return showError(
@@ -502,21 +515,37 @@ async function framing() {
   await startLive();
 }
 
+// The SDK bridge is one port per window. A start that was stopped can still be waiting for
+// the camera; the next start waits for it (5 s at most) so their messages never mix.
+let lastStart: Promise<unknown> = Promise.resolve();
+
 /** Starts (or, after error 13, restarts) the live source. Only the newest start may act. */
 async function startLive() {
+  noise.stop();
+  run = null; // a try cut short by a restart does not count
   stopSource();
   const mine = gen;
   keepTriesFrom("live");
-  const src = new LiveSource(liveKey, feed, !talkingOff);
-  source = src;
   if (state !== "framing") {
     state = "framing";
     framingScreen();
   }
+  await Promise.race([lastStart, new Promise((r) => setTimeout(r, 5000))]);
+  if (mine !== gen) return;
+  const src = new LiveSource(liveKey, feed, !talkingOff);
+  source = src;
+  const started = src.start();
+  lastStart = started.catch(() => {});
   try {
-    await src.start();
+    await started;
   } catch (e) {
-    if (mine === gen) showError(startError(e));
+    if (mine !== gen) return;
+    // Error 13 can also come back from start() itself.
+    if ((e as { code?: unknown })?.code === 13 && src.withTalking) {
+      talkingOff = true;
+      return void startLive();
+    }
+    showError(startError(e));
   }
 }
 
@@ -533,8 +562,10 @@ function startError(e: unknown): string {
 
 /** Compare only lines up tries from one kind of source: live tries never sit next to recorded ones. */
 function keepTriesFrom(kind: "live" | "recorded") {
-  if (tries.length && (tries[0]!.recorded === null) !== (kind === "live"))
+  if (tries.length && (tries[0]!.recorded === null) !== (kind === "live")) {
     tries.length = 0;
+    tryNumber = 0;
+  }
 }
 
 function startRecorded() {
@@ -744,6 +775,7 @@ function endScan(bad: "gap" | "validation" | "talking" | "stopped" | null) {
   tries.push(
     r.result(clean, recordedTry && source?.recorded ? recordedTry.label : null),
   );
+  tryNumber++;
   // Compare uses the first and the last try. Keep the first and the 19 most recent.
   if (tries.length > 20) tries.splice(1, 1);
   go("result");
@@ -787,9 +819,10 @@ function compare() {
   $("wordsB").textContent = resultWords(last);
   $("wordsB").className = VERDICT_CLASS[last.verdict];
   $("labelB").textContent =
-    tries.length === 2 ? "Second try" : `Try ${tries.length}`;
+    tryNumber === 2 ? "Second try" : `Try ${tryNumber}`;
   screen({
-    say: "",
+    say: "First try beside latest try.",
+    cls: "sr-only", // read out, not drawn: the two labelled pictures say it on screen
     view: "compare",
     buttons: [
       { label: "Try again", primary: true, go: () => go("ready") },
@@ -820,6 +853,8 @@ function showError(text: string) {
 }
 
 let saving = false;
+// Delete everything asks twice: the first press arms it for 5 seconds, on this screen only.
+let deleteArmedUntil = 0;
 async function save() {
   if (saving) return; // a second press while the first save runs would write a second file
   saving = true;
@@ -853,10 +888,10 @@ async function save() {
   }
 }
 
-// Delete everything asks twice: the first press arms it for 5 seconds.
-let deleteArmedUntil = 0;
 async function deleteAll() {
   const btn = document.getElementById("delete") as HTMLButtonElement | null;
+  // The second press must be a decision: a double click counts as one press.
+  if (deleteArmedUntil && now() < deleteArmedUntil - 4.6) return;
   if (now() > deleteArmedUntil) {
     deleteArmedUntil = now() + 5;
     if (btn) btn.textContent = "Press again to delete";
@@ -872,6 +907,7 @@ async function deleteAll() {
   try {
     const n = await window.dryrun!.deleteAll();
     tries.length = 0;
+    tryNumber = 0;
     go("welcome");
     $("sub").textContent =
       `Deleted ${n} saved file${n === 1 ? "" : "s"} and cleared this session.`;

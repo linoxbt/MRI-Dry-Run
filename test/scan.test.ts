@@ -93,6 +93,8 @@ describe('toSample', () => {
   it('keeps a complete point and converts microseconds to seconds', () => {
     expect(toSample(1_700_000_000_000_000, 0.25)).toEqual({ t: 1_700_000_000, v: 0.25 });
   });
+  // Decoded protobuf gives 0 for a missing time, which is what the SDK sends. A missing value also
+  // decodes as 0 and cannot be told from a real 0; undefined and NaN cover other decoders.
   it('drops a point with no time or no value instead of drawing it at 0', () => {
     expect(toSample(undefined, 0.25)).toBeNull();
     expect(toSample(0, 0.25)).toBeNull();

@@ -6,6 +6,7 @@
 //   p4  does a recorded try, presses Save, then Delete everything (twice: it asks), then counts saved files
 //   b1  presses Esc while the camera is starting, then checks no camera is left running (fake camera)
 //   sec tries to send the window to another page and to open a new window
+//   perm asks for the camera and the microphone with the app's own permission rules in charge (fake camera)
 // On Linux without a screen, run it under xvfb-run.
 const { _electron } = require('playwright');
 const { readdirSync, statSync } = require('node:fs');
@@ -229,7 +230,40 @@ async function recordedTry(w, keysOnly) {
     process.exit(ok ? 0 : 1);
   }
 
-  console.error('Usage: node scripts/ui-proof.cjs <u3|p1|p3|p4|b1|sec>');
+  if (mode === 'perm') {
+    // No --use-fake-ui-for-media-stream here: that flag grants everything and skips the app's rules.
+    const { app, w } = await launch(['--use-fake-device-for-media-stream=fps=30']);
+    const ask = (c) =>
+      w.evaluate(
+        (c) =>
+          navigator.mediaDevices.getUserMedia(c).then(
+            (s) => (s.getTracks().forEach((t) => t.stop()), 'allowed'),
+            (e) => `refused (${e.name})`,
+          ),
+        c,
+      );
+    const cam = await ask({ video: true });
+    const mic = await ask({ audio: true });
+    const both = await ask({ video: true, audio: true });
+    // The real path: consent, then the app starts the camera through the SDK.
+    await w.click('#controls button:has-text("Start")');
+    await w.check('#agree');
+    await w.click('#camOn');
+    const stream = await w
+      .waitForFunction(() => document.getElementById('cam').srcObject !== null, null, { timeout: 30000 })
+      .then(() => true, () => false);
+    await w.keyboard.press('Escape');
+    await app.close();
+    log(`camera alone: ${cam}`);
+    log(`microphone alone: ${mic}`);
+    log(`camera and microphone together: ${both}`);
+    log(`camera reached the app after consent: ${stream}`);
+    const ok = cam === 'allowed' && mic.startsWith('refused') && both.startsWith('refused') && stream;
+    log(`RESULT: ${ok ? 'camera allowed, microphone refused' : 'permission rules did not behave as intended'}`);
+    process.exit(ok ? 0 : 1);
+  }
+
+  console.error('Usage: node scripts/ui-proof.cjs <u3|p1|p3|p4|b1|sec|perm>');
   process.exit(2);
 })().catch((e) => {
   console.error(`FAILED: ${e.message}`);

@@ -103,7 +103,7 @@ To update it, build and upload only the built files. Do not run a Netlify deploy
 npm run build:web
 ```
 
-Then copy `dist-web` and a `netlify.toml` that publishes it into an empty folder, and deploy from there.
+Then copy `dist-web` into an empty folder as `site`, add a `netlify.toml` there with `publish = "site"`, a build command that does nothing (`echo prebuilt`) and the `[[headers]]` blocks from the repo's `netlify.toml`, and deploy from that folder. A deploy straight from git also works, because the repo's `netlify.toml` runs `npm run build:web`, but it has no video file.
 
 `scripts/web-pages.mjs` copies in what the landing page links to: the post's images from `post/`, and the demo's poster and captions from `web/demo/`. Video files stay out of the repo, so the build includes the narrated demo only when `web/demo/mri-dry-run-demo.mp4` is on your computer, and it prints whether it did. Without the video the landing page says where the video plays instead of showing an empty player.
 
