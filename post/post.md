@@ -18,9 +18,9 @@ You can play the recorded session in a browser at [mri-dry-run.netlify.app](http
 
 Two tries from the recorded session:
 
-![Breathing during the scan: ruined](still-ruined.png)
+![Breathing during the scan: ruined](https://mri-dry-run.netlify.app/post/still-ruined.png)
 
-![Holding during the scan: some blur](still-hold.png)
+![Holding during the scan: some blur](https://mri-dry-run.netlify.app/post/still-hold.png)
 
 ## Code
 
@@ -59,7 +59,7 @@ Breathing ruined the picture in all 9 breathing runs that had a signal. A hold r
 
 ## Prize Categories
 
-Accessibility or Wellbeing.
+Best Accessibility or Wellbeing Use.
 
 It is for people with an MRI booked who want a private place to practise the hold. In one study of 126 patients, nurses checked practice holds by watching and feeling the belly. This lets you practise alone.
 
