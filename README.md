@@ -4,6 +4,8 @@ Practise the breath-hold before the scan. Breathe, and the picture smears. Hold,
 
 **Score: 9 of 17 proven.** Every row links to raw output. Anything not run says so.
 
+[Watch the demo](https://mri-dry-run.netlify.app/#demo)
+
 ## Use of the technology
 
 | ID | Claim | Target | Result | Status | Proof |

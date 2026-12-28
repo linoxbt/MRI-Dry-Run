@@ -62,7 +62,9 @@ Keys: **Space** starts a scan, **Esc** stops it, **Tab** moves between buttons. 
 | Sharp | The picture scored 0.80 or more against the clean picture. |
 | Some blur | Between 0.55 and 0.80. |
 | Ruined | Below 0.55. |
-| I couldn't see your chest, so this try doesn't count. | No breathing signal for more than 1.5 seconds, a bad camera view for more than 1.5 seconds, or talking. The app never guesses. |
+| I couldn't see your chest, so this try doesn't count. | No breathing signal arrived for more than 1.5 seconds, or the camera view was bad for more than 1.5 seconds. The app never guesses. |
+| I saw you talking, so this try doesn't count. | SmartSpectra reported talking during the hold. Talking moves the chest. |
+| Talking checks are off. | Your SmartSpectra plan does not include talking detection (error 13). The app started again with breathing only. |
 
 The picture is invented. It is not a scan of you. One normal breath moves it 8 pixels, for illustration.
 
@@ -76,7 +78,9 @@ Nothing is saved unless you press **Save this**. A save is one JSON file with th
 | macOS | `~/Library/Application Support/mri-dry-run/saved-tries` |
 | Linux | `~/.config/mri-dry-run/saved-tries` |
 
-**Delete everything** removes that folder. The app never writes camera video to disk.
+**Delete everything** asks twice: press it, then press **Press again to delete** within 5 seconds. It removes that folder and clears the tries in memory. The app never writes camera video to disk.
+
+Compare shows tries from one kind of source. Starting a live session clears recorded tries from memory, and the other way round. Each saved try says whether it was live or from the recorded session.
 
 ## SDK errors
 
@@ -86,7 +90,7 @@ Nothing is saved unless you press **Save this**. A save is one JSON file with th
 | 4 | Credits have run out | Check your plan in the Presage portal. |
 | 5 or 6 | No connection, or the service is not answering | The SDK needs the internet to check the key. Try again in a minute. |
 | 7 | No camera, or another app has it | Close other camera apps. |
-| 13 | Your plan does not allow talking detection | Check your plan in the Presage portal. |
+| 13 | Your plan does not allow talking detection | Nothing. The app starts again with breathing only and says talking checks are off. |
 | 14 | The frame rate stayed too low | Add light, close other apps, use a 30 fps camera. |
 
 ## The web page
@@ -101,7 +105,9 @@ npm run build:web
 
 Then copy `dist-web` and a `netlify.toml` that publishes it into an empty folder, and deploy from there.
 
-The landing page plays the narrated demo from `demo/` (the video, a caption file and a poster). Video files stay out of the repo, so add that folder to the copy before you deploy. Without it the page still works, and the player shows an empty frame.
+`scripts/web-pages.mjs` copies in what the landing page links to: the post's images from `post/`, and the demo's poster and captions from `web/demo/`. Video files stay out of the repo, so the build includes the narrated demo only when `web/demo/mri-dry-run-demo.mp4` is on your computer, and it prints whether it did. Without the video the landing page says where the video plays instead of showing an empty player.
+
+The landing page's proof board is built from `scorecard.json` and `evidence/manifest.json`, the same files as the README, so the two always match after a rebuild.
 
 ## Checks and proofs
 
@@ -117,7 +123,7 @@ Every row of the README scorecard links to a raw output file in `evidence/`, mad
 npx electron-vite build && node scripts/ui-proof.cjs u3
 ```
 
-Modes: `u3` keyboard only, `p1` camera requests before consent, `p3` video files after a run, `p4` files left after Delete everything. On Linux without a screen, put `xvfb-run -a` in front.
+Modes: `u3` keyboard only, `p1` camera requests before consent, `p3` video files after a run, `p4` files left after Delete everything, `b1` no camera left running after Esc during start-up, `sec` the window stays on the app page. On Linux without a screen, put `xvfb-run -a` in front.
 
 `npx electron-vite dev -- --recorder` opens the bare G1 recorder used for the hold test. `scripts/video-session.mts` runs the same test from a phone video, for people without a webcam machine.
 
