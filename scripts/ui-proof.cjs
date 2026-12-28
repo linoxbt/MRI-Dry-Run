@@ -155,7 +155,13 @@ async function recordedTry(w, keysOnly) {
       process.exit(video.length === 0 && repoVideo.length === 0 ? 0 : 1);
     }
     const before = walk(saved).length;
+    // Delete everything asks twice. An instant second press (a double click) must not delete.
     await w.click('#controls button:has-text("Delete everything")');
+    await w.click('#controls button:has-text("Press again to delete")');
+    await w.waitForTimeout(300);
+    const afterDouble = walk(saved).length;
+    log(`saved files after a double click on Delete everything: ${afterDouble}`);
+    await w.waitForTimeout(700); // a person reads the question, then presses again
     await w.click('#controls button:has-text("Press again to delete")');
     await w.waitForFunction(() => /Deleted \d+ saved file/.test(document.getElementById('sub').textContent));
     log(await w.textContent('#sub'));
@@ -169,7 +175,7 @@ async function recordedTry(w, keysOnly) {
     log(`saved files before Delete everything: ${before}`);
     log(`saved files after: ${left}`);
     log(`RESULT: ${left} files left after Delete everything (${before} before)`);
-    process.exit(before > 0 && left === 0 ? 0 : 1);
+    process.exit(before > 0 && afterDouble === before && left === 0 ? 0 : 1);
   }
 
   if (mode === 'b1') {
