@@ -1,0 +1,18 @@
+claim: P2
+command: npx vitest run test/privacy.test.ts --silent=false
+at: 2026-12-28T07:18:53.613Z
+commit: a27c7db
+exit: 0
+---
+
+ RUN  v5.1.2 /home/user/mri-dry-run
+
+stdout | test/privacy.test.ts > SDK options > turns telemetry off, with and without talking detection
+RESULT: enableTelemetry is false in 2 of 2 SDK setups
+
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  07:18:54
+   Duration  148ms (tests 41%, import 32%, transform 18%, worker 9%)
+

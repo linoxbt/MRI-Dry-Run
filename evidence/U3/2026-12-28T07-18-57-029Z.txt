@@ -1,0 +1,15 @@
+claim: U3
+command: xvfb-run -a -s "-screen 0 1280x800x24" node scripts/ui-proof.cjs u3
+at: 2026-12-28T07:18:57.029Z
+commit: a27c7db
+exit: 0
+---
+ready screen reached with Tab and Enter
+try 1 (Breathing run 1, Space): Ruined. You held for 1 of 15 seconds.
+picked with Shift+Tab and Enter: 
+try 2 (, Space): Ruined. You held for 1 of 15 seconds.
+pressed Enter on: Compare tries
+compare screen shown: true
+left: Ruined. You held for 1 of 15 seconds. | right: Ruined. You held for 1 of 15 seconds.
+mouse clicks seen by the page: 0
+RESULT: recorded session to compare screen with keys only

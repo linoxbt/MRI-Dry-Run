@@ -12,8 +12,8 @@ Practise the breath-hold before the scan. Breathe, and the picture smears. Hold,
 | --- | --- | --- | --- | --- | --- |
 | T1 | Live breathing from SmartSpectra drives the picture | 25 or more samples a second for 60 s | not measured yet | NOT RUN | none |
 | T2 | The camera can tell a hold from breathing | 2 of 3 holds score 0.80 or more, 3 of 3 breathing runs score under 0.55 | chest: 0 of 3 holds sharp, 3 of 3 breathing runs ruined | FAIL | [proof](evidence/T2/2026-12-27T19-59-12-936Z.txt) |
-| T3 | The picture keeps up with the person | each rebuild under 16 ms | median 5.7 ms, slowest 12.7 ms of 200 (cloud machine, not Lino's laptop) | PASS | [proof](evidence/T3/2026-12-27T20-51-37-415Z.txt) |
-| T4 | The scan maths is tested | all tests pass | passed | PASS | [proof](evidence/T4/2026-12-27T20-51-36-425Z.txt) |
+| T3 | The picture keeps up with the person | each rebuild under 16 ms | median 5.7 ms, slowest 12.5 ms of 200 (cloud machine, not Lino's laptop) | PASS | [proof](evidence/T3/2026-12-28T07-18-51-537Z.txt) |
+| T4 | The scan maths is tested | all tests pass | passed | PASS | [proof](evidence/T4/2026-12-28T07-18-50-485Z.txt) |
 | T5 | Delay from chest to screen | median under 1 s | not measured yet | NOT RUN | none |
 
 ## Usability
@@ -22,8 +22,8 @@ Practise the breath-hold before the scan. Breathe, and the picture smears. Hold,
 | --- | --- | --- | --- | --- | --- |
 | U1 | A first-time user finishes alone | 3 of 3 people, under 4 minutes | not measured yet | NOT RUN | none |
 | U2 | It says when it cannot read you | 5 of 5 blocked views end the try within 2 s | not measured yet | NOT RUN | none |
-| U3 | It works from the keyboard | full run, no mouse | recorded session to compare screen with keys only | PASS | [proof](evidence/U3/2026-12-27T23-37-39-957Z.txt) |
-| U4 | Text is readable | contrast 7:1 or better | lowest 7.5:1 across 14 text pairings | PASS | [proof](evidence/U4/2026-12-27T23-37-28-673Z.txt) |
+| U3 | It works from the keyboard | full run, no mouse | recorded session to compare screen with keys only | PASS | [proof](evidence/U3/2026-12-28T07-18-57-029Z.txt) |
+| U4 | Text is readable | contrast 7:1 or better | lowest 7.5:1 across 14 text pairings, smallest text 16 px | PASS | [proof](evidence/U4/2026-12-28T07-18-53-417Z.txt) |
 
 ## Originality
 
@@ -36,17 +36,17 @@ Practise the breath-hold before the scan. Breathe, and the picture smears. Hold,
 
 | ID | Claim | Target | Result | Status | Proof |
 | --- | --- | --- | --- | --- | --- |
-| P1 | The camera stays off until you agree | 0 camera requests before consent | 0 camera requests before consent, 1 after | PASS | [proof](evidence/P1/2026-12-27T23-37-28-844Z.txt) |
-| P2 | SDK telemetry is off | flag set and asserted in a test | enableTelemetry is false in 2 of 2 SDK setups | PASS | [proof](evidence/P2/2026-12-27T20-51-39-426Z.txt) |
-| P3 | No video is saved | 0 video files after a full run | 0 video files in the app folder after a full run (66 files checked) | PASS | [proof](evidence/P3/2026-12-27T23-38-56-097Z.txt) |
-| P4 | Delete removes everything | 0 files left | 0 files left after Delete everything (2 before) | PASS | [proof](evidence/P4/2026-12-27T23-39-52-163Z.txt) |
+| P1 | The camera stays off until you agree | 0 camera requests before consent | 0 camera requests before consent, 1 after | PASS | [proof](evidence/P1/2026-12-28T07-20-13-256Z.txt) |
+| P2 | SDK telemetry is off | flag set and asserted in a test | enableTelemetry is false in 2 of 2 SDK setups | PASS | [proof](evidence/P2/2026-12-28T07-18-53-613Z.txt) |
+| P3 | No video is saved | 0 video files after a full run | 0 video files in the app folder after a full run (67 files checked) | PASS | [proof](evidence/P3/2026-12-28T07-20-24-463Z.txt) |
+| P4 | Delete removes everything | 0 files left | 0 files left after Delete everything (2 before) | PASS | [proof](evidence/P4/2026-12-28T07-21-21-067Z.txt) |
 
 ## Contest rules
 
 | ID | Claim | Target | Result | Status | Proof |
 | --- | --- | --- | --- | --- | --- |
 | R1 | Every entry requirement is met | all items on the checklist | not measured yet | NOT RUN | none |
-| W1 | Plain writing | 0 banned words | passed | PASS | [proof](evidence/W1/2026-12-27T23-40-48-765Z.txt) |
+| W1 | Plain writing | 0 banned words | passed | PASS | [proof](evidence/W1/2026-12-28T07-18-54-370Z.txt) |
 
 ## Notes on the rows
 
