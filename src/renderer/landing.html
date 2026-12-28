@@ -101,7 +101,7 @@
       .nav .btn { padding: 10px 20px; font-size: 14px; }
 
       /* hero */
-      .hero { padding: 64px 0 0; border: 0; overflow: hidden; }
+      .hero { padding: 64px 0 0; border: 0; overflow: clip; }
       .hero .grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 40px; align-items: center; }
       .hero h1 { font-size: clamp(52px, 6vw, 88px); line-height: 0.98; letter-spacing: -0.055em; }
       .ctas { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 34px; }
@@ -320,7 +320,7 @@
                 <a class="btn" href="#try">Try the picture yourself</a>
               </div>
               <div class="meta mono reveal d3">
-                <span>Built on Presage SmartSpectra</span><span>Windows, macOS, Linux</span><span>No video saved</span>
+                <span>Built on Presage SmartSpectra</span><span>Windows, Apple Silicon Mac, Linux</span><span>No video saved</span>
               </div>
             </div>
             <div class="bore reveal d2" aria-hidden="true">
@@ -376,7 +376,7 @@
             <div class="reveal d1">
               <p class="mono accent">The usual practice</p>
               <h3>A nurse watches your belly.</h3>
-              <p>In one study of 126 patients, nurses checked practice holds by watching and feeling the belly. That needs a nurse in the room.</p>
+              <p>In one study of 126 patients, nurses checked practice holds by watching and feeling the belly. That needs a nurse in the room. <a href="https://qims.amegroups.org/article/view/146988/html">QIMS</a></p>
             </div>
             <div class="reveal d2">
               <p class="mono accent">This app</p>
@@ -400,7 +400,7 @@
             <li class="reveal"><h3>Consent</h3><p>The camera stays off until you read what it watches and tick the box. "Not now" always works.</p></li>
             <li class="reveal"><h3>Camera check</h3><p>It finds your face, then your chest. If the light, distance or framing is wrong, it says which and waits.</p></li>
             <li class="reveal"><h3>Warm-up</h3><p>35 seconds of normal breathing. The app learns the size of one of your breaths, so every score is measured against you.</p></li>
-            <li class="reveal"><h3>Command</h3><p>Scanner noise starts at 30% volume, and the voice says breathe in, breathe out, hold. Choose a 10 or 15 second hold.</p></li>
+            <li class="reveal"><h3>Command</h3><p>Scanner noise starts at 30% volume, and the voice says breathe in, breathe out, hold. Choose a 10, 15 or 20 second hold. The recorded session has 10 and 15.</p></li>
             <li class="reveal"><h3>Scan</h3><p>256 lines are collected across the hold. Each one is shifted by how far your chest had moved at that moment, and the picture is rebuilt as you go.</p></li>
             <li class="reveal"><h3>Result</h3><p>Three plain words, Sharp, Some blur or Ruined, and the seconds you held. Compare two tries side by side. No streaks, badges or rankings.</p></li>
           </ol>
@@ -470,7 +470,7 @@
             </p>
           </div>
           <div class="player reveal">
-            <video controls preload="metadata" playsinline poster="./demo/poster.jpg">
+            <video id="demoVideo" controls preload="metadata" playsinline poster="./demo/poster.jpg">
               <source src="./demo/mri-dry-run-demo.mp4" type="video/mp4" />
               <track kind="captions" src="./demo/mri-dry-run-demo.vtt" srclang="en" label="English" default />
             </video>
@@ -490,25 +490,25 @@
               <h2 class="reveal d1">Two breathing lines. <span class="dim">No guessing.</span></h2>
             </div>
             <p class="reveal d2">
-              Presage SmartSpectra turns the webcam into breathing measurements on your computer. MRI Dry Run uses three of them,
-              and nothing else.
+              Presage SmartSpectra turns the webcam into breathing measurements on your computer. MRI Dry Run uses four of them:
+              the chest line, the belly line, the breathing rate and talking. Nothing else.
             </p>
           </div>
           <div class="cols">
             <div class="reveal">
-              <p class="mono accent">Upper chest</p>
+              <p class="mono accent">Chest or belly</p>
               <h3>Drives the picture.</h3>
-              <p>Smoothed over half a second, measured from where your chest settled at the start of the hold, and scaled so one normal breath moves the picture 8 pixels.</p>
+              <p>The warm-up picks whichever line showed your breaths more clearly. During the hold it is smoothed over half a second, measured from where you settled at the start, and scaled so one normal breath moves the picture 8 pixels.</p>
             </div>
             <div class="reveal d1">
-              <p class="mono accent">Belly</p>
-              <h3>Learns your breath.</h3>
-              <p>Shown beside the chest line during the warm-up, so you can see both move before the scan begins.</p>
+              <p class="mono accent">Breathing rate</p>
+              <h3>Ends the warm-up.</h3>
+              <p>The warm-up ends when SmartSpectra says your rate is steady, it has found 4 breaths, and 35 seconds have passed. Both lines are on screen while it learns.</p>
             </div>
             <div class="reveal d2">
               <p class="mono accent">Talking</p>
               <h3>Ends the try.</h3>
-              <p>Talking moves the chest. If SmartSpectra reports talking, the try stops and says why, instead of scoring a hold that was not one.</p>
+              <p>Talking moves the chest. If SmartSpectra reports talking, the try stops and says why, instead of scoring a hold that was not one. If your SmartSpectra plan has no talking detection, the app says talking checks are off.</p>
             </div>
           </div>
           <p class="quote reveal">
@@ -523,7 +523,7 @@
           <div class="score">
             <div>
               <p class="eyebrow mono reveal">06 / Proof</p>
-              <b class="reveal d1">9<span>/17</span></b>
+              <b class="reveal d1" id="proofScore"></b>
             </div>
             <div>
               <h2 class="reveal d1">Every claim has a raw output file. <span class="dim">Including the ones that failed.</span></h2>
@@ -535,21 +535,7 @@
           </div>
           <table class="board reveal">
             <thead><tr><th>Row</th><th>Claim</th><th>Result</th><th>Status</th></tr></thead>
-            <tbody>
-              <tr><td>T2</td><td>The camera can tell a hold from breathing</td><td>3 of 3 breathing runs ruined, 0 of 3 holds sharp</td><td><span class="pill fail">FAIL</span></td></tr>
-              <tr><td>T3</td><td>The picture keeps up with the person</td><td>median rebuild 5.7 ms, slowest 12.7 ms of 200</td><td><span class="pill pass">PASS</span></td></tr>
-              <tr><td>T4</td><td>The scan maths is tested</td><td>all tests pass</td><td><span class="pill pass">PASS</span></td></tr>
-              <tr><td>U3</td><td>It works from the keyboard</td><td>a full recorded run with keys only</td><td><span class="pill pass">PASS</span></td></tr>
-              <tr><td>U4</td><td>Text is readable</td><td>lowest contrast 7.5 to 1 across 14 pairings</td><td><span class="pill pass">PASS</span></td></tr>
-              <tr><td>P1</td><td>The camera stays off until you agree</td><td>0 camera requests before consent, 1 after</td><td><span class="pill pass">PASS</span></td></tr>
-              <tr><td>P2</td><td>SDK telemetry is off</td><td>enableTelemetry is false in 2 of 2 SDK setups</td><td><span class="pill pass">PASS</span></td></tr>
-              <tr><td>P3</td><td>No video is saved</td><td>0 video files after a full run (66 files checked)</td><td><span class="pill pass">PASS</span></td></tr>
-              <tr><td>P4</td><td>Delete removes everything</td><td>0 files left after Delete everything</td><td><span class="pill pass">PASS</span></td></tr>
-              <tr><td>W1</td><td>Plain writing</td><td>0 banned words</td><td><span class="pill pass">PASS</span></td></tr>
-              <tr><td>O1</td><td>No other entry under the tag does this</td><td>2 other posts mention MRI, scan or breath-hold</td><td><span class="pill fail">FAIL</span></td></tr>
-              <tr><td>T1, T5</td><td>Live signal rate and delay</td><td>needs a live webcam run</td><td><span class="pill notrun">NOT RUN</span></td></tr>
-              <tr><td>U1, U2</td><td>First-time users, blocked views</td><td>needs people and a live webcam</td><td><span class="pill notrun">NOT RUN</span></td></tr>
-              <tr><td>O2, R1</td><td>Closest product, entry checklist</td><td>checked by hand before entry</td><td><span class="pill notrun">NOT RUN</span></td></tr>
+            <tbody id="proofRows"><tr><td colspan="4">The scorecard is in the README on GitHub.</td></tr>
             </tbody>
           </table>
           <div class="holdtest">

@@ -1,0 +1,139 @@
+WEBVTT
+
+00:00.800 --> 00:03.329
+Many MRI scans ask you to hold your breath
+
+00:03.329 --> 00:05.558
+while the scanner builds the picture.
+
+00:05.558 --> 00:07.605
+If you breathe, the picture blurs.
+
+00:08.000 --> 00:11.947
+MRI Dry Run lets you practise that hold at home, with a webcam.
+
+00:16.900 --> 00:18.358
+First, a consent screen.
+
+00:18.358 --> 00:20.970
+The picture is invented, not a scan of you.
+
+00:20.970 --> 00:23.461
+Breathing is worked out on this computer,
+
+00:23.461 --> 00:26.073
+and nothing is saved unless you press Save.
+
+00:26.400 --> 00:28.100
+This is a recorded session.
+
+00:28.100 --> 00:30.934
+It is Lino's own breathing, filmed on a phone
+
+00:30.934 --> 00:33.453
+and played through the SmartSpectra SDK.
+
+00:33.453 --> 00:35.595
+The banner says so the whole time.
+
+00:37.500 --> 00:41.373
+During the warm-up, SmartSpectra reads the chest and the belly.
+
+00:41.373 --> 00:44.017
+The app learns the size of a normal breath,
+
+00:44.017 --> 00:46.353
+and follows whichever line moves more.
+
+00:48.500 --> 00:51.698
+The readout shows the source, the signal, the hold length,
+
+00:51.698 --> 00:54.345
+and how many lines of the picture are collected.
+
+01:01.300 --> 01:03.036
+Pick a hold length and a try.
+
+01:03.036 --> 01:03.814
+The app says:
+
+01:03.814 --> 01:05.609
+breathe in, breathe out, hold.
+
+01:10.600 --> 01:14.241
+The picture is built from two hundred and fifty six lines,
+
+01:14.241 --> 01:15.873
+collected during the hold.
+
+01:15.873 --> 01:19.137
+Each line is shifted by how far the chest has moved.
+
+01:19.137 --> 01:23.656
+In this try, Lino kept breathing, so the lines land in different places.
+
+01:25.800 --> 01:26.212
+Ruined.
+
+01:26.212 --> 01:27.976
+Breathing smeared the picture.
+
+01:34.400 --> 01:35.595
+Now a real hold.
+
+01:40.500 --> 01:43.210
+The chest barely moves, so the lines stack up.
+
+01:43.210 --> 01:46.687
+The app says, good, stay like that, and the countdown runs.
+
+01:54.500 --> 01:55.089
+Some blur.
+
+01:55.089 --> 01:58.212
+Even the best recorded hold let a little movement in.
+
+01:59.600 --> 02:01.613
+Compare puts two tries side by side:
+
+02:01.613 --> 02:04.130
+breathing on the left, the hold on the right.
+
+02:04.130 --> 02:06.366
+That difference is the point of the app:
+
+02:06.366 --> 02:09.051
+seeing what your own breath does to the picture.
+
+02:11.200 --> 02:12.928
+Not every try can be scored.
+
+02:18.500 --> 02:22.105
+If the camera loses the chest for more than a second and a half,
+
+02:22.105 --> 02:25.711
+the app says so and does not count the try, instead of guessing.
+
+02:35.600 --> 02:36.540
+Where it stands.
+
+02:36.540 --> 02:39.125
+On these phone recordings, breathing smeared
+
+02:39.125 --> 02:41.299
+the picture in nine runs out of nine.
+
+02:41.299 --> 02:44.001
+Only one hold of eight reached the sharp mark,
+
+02:44.001 --> 02:46.821
+and it did not hold up on the full-quality file.
+
+02:47.600 --> 02:51.975
+So the hold test is still marked as failed, until a live webcam run.
+
+02:51.975 --> 02:53.391
+This is practice only.
+
+02:53.391 --> 02:55.579
+Follow your clinic's instructions.

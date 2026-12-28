@@ -8,7 +8,11 @@ export default defineConfig({
   base: './',
   envPrefix: 'NO_ENV_IN_WEB_BUILD_',
   resolve: {
-    alias: [{ find: /^\.\/signal$/, replacement: resolve(__dirname, 'src/renderer/src/signal.web.ts') }],
+    alias: [
+      { find: /^\.\/signal$/, replacement: resolve(__dirname, 'src/renderer/src/signal.web.ts') },
+      // The G1 recorder only runs in the desktop app; keep it out of the web files.
+      { find: /^\.\/recorder$/, replacement: resolve(__dirname, 'src/renderer/src/recorder.web.ts') },
+    ],
   },
   build: {
     outDir: resolve(__dirname, 'dist-web'),
