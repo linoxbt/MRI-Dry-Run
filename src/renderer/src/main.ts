@@ -7,5 +7,10 @@ if ((hash === "#recorder" || hash === "#made-up") && "dryrun" in window) {
   void import("./recorder");
 } else {
   document.getElementById("rec")!.remove();
-  void import("./app").then((m) => m.startApp());
+  import("./app")
+    .then((m) => m.startApp())
+    .catch(() => {
+      document.getElementById("say")!.textContent =
+        "The app could not load. Close it and open it again.";
+    });
 }

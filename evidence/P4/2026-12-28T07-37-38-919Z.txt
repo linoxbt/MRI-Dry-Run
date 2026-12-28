@@ -1,0 +1,9 @@
+claim: P4
+command: xvfb-run -a -s "-screen 0 1280x800x24" node scripts/ui-proof.cjs p4
+at: 2026-12-28T07:37:38.919Z
+commit: a3635b0
+exit: 1
+---
+try: Ruined. You held for 1 of 15 seconds.
+Saved in the app folder: try-2026-12-28T07-38-34-947Z.json
+FAILED: page.waitForFunction: Timeout 30000ms exceeded.

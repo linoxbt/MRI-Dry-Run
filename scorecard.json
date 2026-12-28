@@ -1,7 +1,7 @@
 {
   "name": "MRI Dry Run",
   "line": "Practise the breath-hold before the scan. Breathe, and the picture smears. Hold, and it comes out sharp.",
-  "video": "",
+  "video": "https://mri-dry-run.netlify.app/#demo",
   "groups": [
     {
       "name": "Use of the technology",

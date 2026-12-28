@@ -4,6 +4,9 @@
 // anyone's real breathing.
 import { N, ScanEngine, phantom, pictureScore } from "../../core/engine";
 import { verdict } from "../../core/trace";
+// The proof board is built from the same files as the README, so the two cannot disagree.
+import card from "../../../scorecard.json";
+import manifest from "../../../evidence/manifest.json";
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) =>
   document.getElementById(id) as T;
@@ -182,3 +185,66 @@ $("labRun").addEventListener("click", () => {
 
 readouts();
 showResult(fullScan());
+
+// ---------- proof board ----------
+const REPO = "https://github.com/linoxbt/mri-dry-run/blob/main/";
+interface Run {
+  id: string;
+  status: string;
+  result: string;
+  file: string;
+}
+function proofBoard() {
+  const latest = new Map<string, Run>();
+  for (const r of (manifest as { runs: Run[] }).runs) latest.set(r.id, r);
+  const rows = (card as { groups: { rows: string[][] }[] }).groups.flatMap(
+    (g) => g.rows,
+  );
+  const body = document.getElementById("proofRows");
+  const score = document.getElementById("proofScore");
+  if (!body || !score) return;
+  const pass = rows.filter(([id]) => latest.get(id!)?.status === "PASS").length;
+  score.replaceChildren(String(pass));
+  const total = document.createElement("span");
+  total.textContent = `/${rows.length}`;
+  score.append(total);
+  body.replaceChildren(
+    ...rows.map(([id, claim]) => {
+      const r = latest.get(id!);
+      const tr = document.createElement("tr");
+      const cell = (text: string) => {
+        const td = document.createElement("td");
+        td.textContent = text;
+        tr.append(td);
+        return td;
+      };
+      cell(id!);
+      cell(claim!);
+      const res = cell(r ? r.result : "not measured yet");
+      if (r) {
+        const a = document.createElement("a");
+        a.href = REPO + r.file;
+        a.textContent = "proof";
+        res.append(" ", a);
+      }
+      const pill = document.createElement("span");
+      const status = r?.status ?? "NOT RUN";
+      pill.className = `pill ${status === "PASS" ? "pass" : status === "FAIL" ? "fail" : "notrun"}`;
+      pill.textContent = status;
+      cell("").append(pill);
+      return tr;
+    }),
+  );
+}
+proofBoard();
+
+// ---------- demo video ----------
+// The video file is not in the repository (video stays out of it). A build without it says so.
+const video = document.getElementById("demoVideo") as HTMLVideoElement | null;
+video?.querySelector("source")?.addEventListener("error", () => {
+  const note = document.createElement("p");
+  note.className = "note";
+  note.textContent =
+    "This copy of the page was built without the demo video file. The README links to the demo.";
+  video.replaceWith(note);
+});

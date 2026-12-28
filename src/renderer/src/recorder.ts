@@ -165,7 +165,7 @@ const save = async () => {
     packets,
     events,
   };
-  const file = await window.dryrun.saveSession(JSON.stringify(session), madeUp);
+  const file = await window.dryrun!.saveSession(JSON.stringify(session), madeUp);
   say(
     stopped
       ? "Stopped. What was recorded is saved."
@@ -203,7 +203,7 @@ addEventListener("keydown", (e) => {
   if (e.code === "Escape" && recording) stopped = true;
 });
 
-const key = await window.dryrun.apiKey();
+const key = await window.dryrun!.apiKey();
 log("key present: " + !!key);
 const sdk = createSignal(key, {
   chest: onSample("chest"),

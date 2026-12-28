@@ -43,6 +43,9 @@ const STATUS = [
   "stopping",
   "error",
 ];
+// ProcessingStatus values (the web build has no SDK to import them from).
+const RUNNING = 3,
+  FAILED = 5;
 const VERDICT_WORDS = {
   sharp: "Sharp",
   "some blur": "Some blur",
@@ -80,10 +83,18 @@ const ERRORS: Record<number, string> = {
 // ---------- state ----------
 let state: State = "welcome";
 let source: Source | null = null;
+// Bumped whenever the source is stopped, so a start that finishes late knows it is stale.
+let gen = 0;
+let liveKey = "";
+let talkingOff = false; // the plan refused TALKING (error 13): breathing only
 let talking = false;
+let rateStable = false;
+let running = false; // SDK status 3 seen since this source started
 let viewOk = false;
 let viewOkSince = NaN;
 let hint = "";
+const lastT = { chest: -Infinity, belly: -Infinity };
+const arrivals: number[] = []; // wall-clock arrival of each chest sample, for samples a second
 let line: "chest" | "belly" = "chest";
 let breathSize = 0;
 let holdSeconds = 15;
@@ -91,30 +102,51 @@ let run: ScanRun | null = null;
 let recordedTry: RecordedTry | null = null;
 let restUntil = 0;
 const tries: TryResult[] = [];
+let tryNumber = 0; // tries in this session; the list itself is capped
 const warm = { chest: [] as Sample[], belly: [] as Sample[], t0: 0 };
 const lines = { chest: [] as Sample[], belly: [] as Sample[] };
 let tick = 0;
 
+let statusWord = "stopped";
 const feed: Feed = {
   chest: (s) => onSample("chest", s),
   belly: (s) => onSample("belly", s),
-  view: (ok, code, h) => {
+  rate: (stable) => (rateStable = stable),
+  view: (ok, code, _h) => {
     if (ok && !viewOk) viewOkSince = now();
     viewOk = ok;
-    hint = ok
-      ? ""
-      : HINTS[code] || h || "Sit still in the middle of the picture.";
+    // Our own words only: the SDK's hint text is written for developers.
+    hint = ok ? "" : HINTS[code] || "Sit still in the middle of the picture.";
     run?.guard.validation(ok, now());
   },
   talking: (on) => (talking = on),
-  status: (s) =>
-    setStatus(source?.recorded ? "recorded session" : (STATUS[s] ?? String(s))),
+  status: (s) => {
+    running = s === RUNNING;
+    statusWord = source?.recorded ? "replaying" : (STATUS[s] ?? String(s));
+    // Spec section 6: treat status 5 as failure, even when no error event comes with it.
+    // Wait half a second first: an error event with a code says more, and 13 has its own path.
+    if (s === FAILED && source && !source.recorded && state !== "error") {
+      const mine = gen;
+      setTimeout(() => {
+        if (mine === gen && state !== "error")
+          showError(
+            "SmartSpectra stopped working. Check the camera and the internet, then try again.",
+          );
+      }, 500);
+    }
+  },
   stream: (s) => {
     const v = $<HTMLVideoElement>("cam");
     v.srcObject = s;
   },
-  error: (code) => {
-    if (state === "welcome") return;
+  error: (code, _message, _retryable) => {
+    if (state === "welcome" || state === "error") return;
+    // Spec section 6: if the plan refuses TALKING, start again with breathing only and say so.
+    if (code === 13 && source instanceof LiveSource && source.withTalking) {
+      talkingOff = true;
+      void startLive();
+      return;
+    }
     showError(
       ERRORS[code] ??
         `SmartSpectra stopped (error ${code}). Check the camera and the internet, then try again.`,
@@ -123,21 +155,61 @@ const feed: Feed = {
 };
 
 function onSample(which: "chest" | "belly", s: Sample) {
+  // The breath and scan maths expect samples in time order. Drop repeats and late ones.
+  if (!(s.t > lastT[which])) return;
+  lastT[which] = s.t;
+  const t = now();
+  if (which === "chest") {
+    arrivals.push(t);
+    while (arrivals.length && t - arrivals[0]! > 2) arrivals.shift();
+  }
   const keep = lines[which];
   keep.push(s);
   while (keep.length && s.t - keep[0]!.t > 25) keep.shift();
   if (state === "warmup") warm[which].push(s);
-  if (state === "scanning" && run && which === line) run.sample(s);
+  if (state === "scanning" && run && which === line) run.sample(s, t);
+}
+
+/** Forget everything the last source said, so nothing stale reaches the next try. */
+function resetSignal() {
+  talking = false;
+  rateStable = false;
+  running = false;
+  viewOk = false;
+  viewOkSince = NaN;
+  hint = "";
+  lastT.chest = lastT.belly = -Infinity;
+  arrivals.length = 0;
+  lines.chest = [];
+  lines.belly = [];
+}
+
+function stopSource() {
+  gen++;
+  source?.stop();
+  source = null;
+  resetSignal();
+  statusWord = "stopped";
 }
 
 // ---------- drawing ----------
-function setStatus(words: string) {
-  $("status").textContent = `SmartSpectra 3.5.0 / ${words}`;
+// The header proves the signal is live: status and how many samples arrive each second.
+function statusLine() {
+  if (!source) return "SmartSpectra 3.5.0 / stopped";
+  const fresh = arrivals.length && now() - arrivals.at(-1)! < 2;
+  const rate = fresh ? ` / ${Math.round(arrivals.length / 2)} samples a second` : "";
+  const what = source.recorded
+    ? "Recorded through SmartSpectra 3.5.0"
+    : "SmartSpectra 3.5.0";
+  return `${what} / ${statusWord}${rate}`;
 }
 
+// One ImageData per canvas, reused: the scan redraws every 300 ms.
+const images = new WeakMap<HTMLCanvasElement, ImageData>();
 function drawPicture(canvas: HTMLCanvasElement, pic: Float32Array) {
   const ctx = canvas.getContext("2d")!;
-  const img = ctx.createImageData(N, N);
+  let img = images.get(canvas);
+  if (!img) images.set(canvas, (img = ctx.createImageData(N, N)));
   for (let i = 0; i < pic.length; i++) {
     const g = Math.max(0, Math.min(255, (pic[i]! / cleanMax) * 255));
     img.data[i * 4] = img.data[i * 4 + 1] = img.data[i * 4 + 2] = g;
@@ -146,7 +218,15 @@ function drawPicture(canvas: HTMLCanvasElement, pic: Float32Array) {
   ctx.putImageData(img, 0, 0);
 }
 
+let lineColours: { chest: string; belly: string } | null = null;
 function drawLine() {
+  if (!lineColours) {
+    const css = getComputedStyle(document.documentElement);
+    lineColours = {
+      chest: css.getPropertyValue("--teal").trim(),
+      belly: css.getPropertyValue("--gold").trim(),
+    };
+  }
   const c = $<HTMLCanvasElement>("line");
   const ctx = c.getContext("2d")!;
   ctx.clearRect(0, 0, c.width, c.height);
@@ -160,10 +240,7 @@ function drawLine() {
     const lo = Math.min(...vs),
       hi = Math.max(...vs),
       span = Math.max(hi - lo, breathSize || 1e-6);
-    const css = getComputedStyle(document.documentElement);
-    ctx.strokeStyle = css
-      .getPropertyValue(which === "chest" ? "--teal" : "--gold")
-      .trim();
+    ctx.strokeStyle = lineColours[which];
     ctx.lineWidth = 2;
     ctx.beginPath();
     pts.forEach((p, i) => {
@@ -187,8 +264,8 @@ const keepButtons = (): Btn[] =>
   WEB
     ? []
     : [
-        { label: "Save this", go: save },
-        { label: "Delete everything", go: deleteAll },
+        { label: "Save this", go: save, id: "save" },
+        { label: "Delete everything", go: deleteAll, id: "delete" },
       ];
 
 // Numbered section labels, like an imaging suite's signage. Words in the title stay as the spec wrote them.
@@ -215,6 +292,13 @@ interface Btn {
 }
 // Headlines are two-tone, as in VitalScan: the words after `accent` take a second colour.
 // Without `accent`, a two-sentence line is split after its first sentence.
+/** Sets the headline only when it changes, so screen readers hear each line once. */
+function setSay(text: string, cls: string) {
+  const el = $("say");
+  if (el.textContent !== text) el.textContent = text;
+  if (el.className !== cls) el.className = cls;
+}
+
 function sayTwoTone(
   text: string,
   cls: string,
@@ -222,6 +306,7 @@ function sayTwoTone(
   accentCls = "dim",
 ) {
   const el = $("say");
+  el.hidden = !text; // consent and compare carry their own headings
   el.className = "";
   let i = accent ? text.indexOf(accent) : -1;
   if (i < 0 && !accent) {
@@ -257,6 +342,7 @@ function screen(o: {
   buttons?: Btn[];
   extra?: HTMLElement | null;
 }) {
+  deleteArmedUntil = 0; // a press of Delete everything on one screen never carries to the next
   const label = EYEBROW[state];
   const step = /^(\d\d) /.exec(label)?.[1];
   $("eyebrow").replaceChildren(label);
@@ -304,7 +390,10 @@ function screen(o: {
     state === "scanning" ||
     state === "framing"
   );
-  (row.querySelector("button.primary") as HTMLButtonElement | null)?.focus();
+  // Screens with no button (warm-up, command, scanning) put focus on the words instead of nowhere.
+  const primary = row.querySelector("button.primary") as HTMLButtonElement | null;
+  if (primary) primary.focus();
+  else if (o.say) $("say").focus();
 }
 
 function go(next: State) {
@@ -325,10 +414,9 @@ function go(next: State) {
 }
 
 function welcome() {
-  source?.stop();
-  source = null;
+  noise.stop();
+  stopSource();
   $("banner").hidden = true;
-  setStatus("stopped");
   drawPicture($("heroPic"), clean); // the invented picture with no movement at all
   if (WEB) {
     screen({
@@ -396,24 +484,93 @@ function consent() {
   $("agree").focus();
 }
 
+const TALKING_OFF =
+  "Talking checks are off. Your SmartSpectra plan does not include them.";
+
+function framingScreen() {
+  screen({
+    say: "Starting the camera.",
+    sub: talkingOff ? TALKING_OFF : "",
+    view: "cam",
+  });
+}
+
 async function framing() {
-  screen({ say: "Starting the camera.", view: "cam" });
-  const key = await window.dryrun.apiKey();
+  framingScreen();
+  stopSource();
+  const mine = gen;
+  let key = "";
+  try {
+    key = await window.dryrun!.apiKey();
+  } catch {
+    if (mine === gen) showError("The app could not read its settings. Close it and open it again.");
+    return;
+  }
+  if (mine !== gen || state !== "framing") return; // Esc was pressed while we waited
   if (!key)
     return showError(
       "There is no SmartSpectra key. Put it in the .env file, or play a recorded session.",
     );
-  viewOk = false;
-  viewOkSince = NaN;
-  source = new LiveSource(key, feed);
+  liveKey = key;
+  await startLive();
+}
+
+// The SDK bridge is one port per window. A start that was stopped can still be waiting for
+// the camera; the next start waits for it (5 s at most) so their messages never mix.
+let lastStart: Promise<unknown> = Promise.resolve();
+
+/** Starts (or, after error 13, restarts) the live source. Only the newest start may act. */
+async function startLive() {
+  noise.stop();
+  run = null; // a try cut short by a restart does not count
+  stopSource();
+  const mine = gen;
+  keepTriesFrom("live");
+  if (state !== "framing") {
+    state = "framing";
+    framingScreen();
+  }
+  await Promise.race([lastStart, new Promise((r) => setTimeout(r, 5000))]);
+  if (mine !== gen) return;
+  const src = new LiveSource(liveKey, feed, !talkingOff);
+  source = src;
+  const started = src.start();
+  lastStart = started.catch(() => {});
   try {
-    await source.start();
+    await started;
   } catch (e) {
-    return showError(`The camera could not start: ${(e as Error).message}`);
+    if (mine !== gen) return;
+    // Error 13 can also come back from start() itself.
+    if ((e as { code?: unknown })?.code === 13 && src.withTalking) {
+      talkingOff = true;
+      return void startLive();
+    }
+    showError(startError(e));
+  }
+}
+
+// Words for a failed start. Raw SDK and browser messages are for developers, not for the person.
+function startError(e: unknown): string {
+  const err = e as { code?: unknown; name?: string };
+  if (typeof err?.code === "number" && ERRORS[err.code]) return ERRORS[err.code]!;
+  if (err?.name === "NotAllowedError")
+    return "The camera was not allowed. Allow the camera for MRI Dry Run, then try again.";
+  if (err?.name === "NotFoundError" || err?.name === "NotReadableError")
+    return ERRORS[7]!;
+  return "The camera could not start. Close other apps that use the camera, then try again.";
+}
+
+/** Compare only lines up tries from one kind of source: live tries never sit next to recorded ones. */
+function keepTriesFrom(kind: "live" | "recorded") {
+  if (tries.length && (tries[0]!.recorded === null) !== (kind === "live")) {
+    tries.length = 0;
+    tryNumber = 0;
   }
 }
 
 function startRecorded() {
+  stopSource();
+  keepTriesFrom("recorded");
   const src = new RecordedSource(rec, feed);
   source = src;
   $("banner").hidden = false;
@@ -441,6 +598,9 @@ function warmupTick() {
   $("clock").textContent =
     secs < 35 ? `${Math.ceil(35 - secs)} seconds` : "Almost there.";
   if (secs < 35) return;
+  // Spec section 5: the rate must be stable too. The recorded session has no rate in it,
+  // so there the breaths and the 35 seconds decide alone.
+  const rateOk = source?.recorded || rateStable;
   const c = learnBreath(warm.chest),
     b = learnBreath(warm.belly);
   const ok = (x: { size: number; breaths: number }) =>
@@ -451,7 +611,7 @@ function warmupTick() {
       : ok(b)
         ? "belly"
         : null;
-  if (pick) {
+  if (pick && rateOk) {
     line = pick;
     breathSize = (pick === "chest" ? c : b).size;
     noise.stop();
@@ -509,7 +669,7 @@ function ready() {
   }
   screen({
     say: "When the voice says hold, stop. Do not take a small breath in first.",
-    sub: `Press Space to start. Reading your ${line}.`,
+    sub: `Press Space to start. Reading your ${line}.${talkingOff ? " " + TALKING_OFF : ""}`,
     view: tries.length ? "pic" : "none",
     extra: box,
     buttons: [
@@ -547,7 +707,8 @@ async function command() {
     t0 = now();
   }
   if (state !== "command") return;
-  run = new ScanRun(engine, breathSize, holdSeconds, t0);
+  talking = false; // only talking during this try counts; the next packet says if it goes on
+  run = new ScanRun(engine, breathSize, holdSeconds, t0, viewOk);
   go("scanning");
 }
 
@@ -564,17 +725,18 @@ function scanning() {
 function scanTick() {
   if (!run) return;
   const t = now();
-  const left = Math.max(0, run.t0 + run.holdSeconds - t);
+  // Counted from the lines collected, so the clock never reaches 0 while lines are still coming in.
+  const left = run.holdSeconds * (1 - run.linesDone / N);
   $("clock").textContent = `${Math.ceil(left)} seconds`;
   if (tick % 3 === 0) {
     drawPicture($("pic"), run.picture());
     setProgress(run.linesDone / N);
   }
   const breathing = run.breathing;
-  $("say").textContent = breathing
-    ? "You breathed. Hold again now."
-    : "Good. Stay like that.";
-  $("say").className = breathing ? "gold" : "teal";
+  setSay(
+    breathing ? "You breathed. Hold again now." : "Good. Stay like that.",
+    breathing ? "gold" : "teal",
+  );
   const bad = run.check(t, talking);
   if (bad) return endScan(bad);
   if (run.done) return endScan(null);
@@ -591,12 +753,18 @@ function endScan(bad: "gap" | "validation" | "talking" | "stopped" | null) {
     state = "unreadable";
     return showUnreadable("Stopped. This try doesn\u2019t count.", "ready");
   }
+  if (bad === "talking") {
+    state = "unreadable";
+    return showUnreadable(
+      "I saw you talking, so this try doesn\u2019t count. Stay quiet while you hold.",
+      "ready",
+    );
+  }
   if (bad) {
     const why = {
       gap: "No breathing signal for more than 1.5 seconds.",
       validation:
         "The camera view was not good enough for more than 1.5 seconds.",
-      talking: "I saw you talking.",
     }[bad];
     state = "unreadable";
     return showUnreadable(
@@ -607,6 +775,9 @@ function endScan(bad: "gap" | "validation" | "talking" | "stopped" | null) {
   tries.push(
     r.result(clean, recordedTry && source?.recorded ? recordedTry.label : null),
   );
+  tryNumber++;
+  // Compare uses the first and the last try. Keep the first and the 19 most recent.
+  if (tries.length > 20) tries.splice(1, 1);
   go("result");
 }
 
@@ -648,9 +819,10 @@ function compare() {
   $("wordsB").textContent = resultWords(last);
   $("wordsB").className = VERDICT_CLASS[last.verdict];
   $("labelB").textContent =
-    tries.length === 2 ? "Second try" : `Try ${tries.length}`;
+    tryNumber === 2 ? "Second try" : `Try ${tryNumber}`;
   screen({
-    say: "",
+    say: "First try beside latest try.",
+    cls: "sr-only", // read out, not drawn: the two labelled pictures say it on screen
     view: "compare",
     buttons: [
       { label: "Try again", primary: true, go: () => go("ready") },
@@ -671,7 +843,7 @@ function showUnreadable(text: string, back: State) {
 
 function showError(text: string) {
   noise.stop();
-  source?.stop();
+  stopSource();
   state = "error";
   screen({
     say: text,
@@ -680,34 +852,69 @@ function showError(text: string) {
   });
 }
 
+let saving = false;
+// Delete everything asks twice: the first press arms it for 5 seconds, on this screen only.
+let deleteArmedUntil = 0;
 async function save() {
+  if (saving) return; // a second press while the first save runs would write a second file
+  saving = true;
+  const btn = document.getElementById("save") as HTMLButtonElement | null;
+  if (btn) btn.disabled = true;
   const r = (x: number) => Math.round(x * 1000) / 1000;
-  const file = await window.dryrun.saveTry(
-    JSON.stringify({
-      app: "MRI Dry Run",
-      savedAt: new Date().toISOString(),
-      mode: source?.recorded ? "recorded session" : "live",
-      tries: tries.map((t) => ({
-        verdict: t.verdict,
-        score: r(t.score),
-        holdSeconds: t.holdSeconds,
-        heldSeconds: t.heldSeconds,
-        recordedTry: t.recorded,
-        line: t.samples.map((s) => [r(s.t), r(s.v)]),
-      })),
-    }),
-  );
-  $("sub").textContent =
-    `Saved in the app folder: ${file.split(/[\\/]/).pop()}`;
+  try {
+    const file = await window.dryrun!.saveTry(
+      JSON.stringify({
+        app: "MRI Dry Run",
+        savedAt: new Date().toISOString(),
+        tries: tries.map((t) => ({
+          mode: t.recorded ? "recorded session" : "live",
+          verdict: t.verdict,
+          score: r(t.score),
+          holdSeconds: t.holdSeconds,
+          heldSeconds: t.heldSeconds,
+          recordedTry: t.recorded,
+          line: t.samples.map((s) => [r(s.t), r(s.v)]),
+        })),
+      }),
+    );
+    $("sub").textContent =
+      `Saved in the app folder: ${file.split(/[\\/]/).pop()}`;
+  } catch {
+    $("sub").textContent =
+      "Could not save. Check that the app folder has free space, then try again.";
+  } finally {
+    saving = false;
+    if (btn) btn.disabled = false;
+  }
 }
 
 async function deleteAll() {
-  const n = await window.dryrun.deleteAll();
-  tries.length = 0;
-  $("sub").textContent = "";
-  go("welcome");
-  $("sub").textContent =
-    `Deleted ${n} saved file${n === 1 ? "" : "s"} and cleared this session.`;
+  const btn = document.getElementById("delete") as HTMLButtonElement | null;
+  // The second press must be a decision: a double click counts as one press.
+  if (deleteArmedUntil && now() < deleteArmedUntil - 4.6) return;
+  if (now() > deleteArmedUntil) {
+    deleteArmedUntil = now() + 5;
+    if (btn) btn.textContent = "Press again to delete";
+    $("sub").textContent =
+      "This removes every saved try and clears this session.";
+    setTimeout(() => {
+      if (now() >= deleteArmedUntil && btn?.isConnected)
+        btn.textContent = "Delete everything";
+    }, 5100);
+    return;
+  }
+  deleteArmedUntil = 0;
+  try {
+    const n = await window.dryrun!.deleteAll();
+    tries.length = 0;
+    tryNumber = 0;
+    go("welcome");
+    $("sub").textContent =
+      `Deleted ${n} saved file${n === 1 ? "" : "s"} and cleared this session.`;
+  } catch {
+    $("sub").textContent =
+      "Could not delete the saved tries. Close other apps that use the folder, then try again.";
+  }
 }
 
 // ---------- console readout ----------
@@ -758,11 +965,19 @@ function readout() {
 // ---------- loop and keys ----------
 setInterval(() => {
   tick++;
+  const head = statusLine();
+  if ($("status").textContent !== head) $("status").textContent = head;
   if (state === "framing") {
-    $("say").textContent = viewOk
-      ? "Good. Stay there."
-      : hint || "Looking for you.";
-    if (viewOk && now() - viewOkSince >= 3) go("warmup");
+    // "Starting the camera." stays until the SDK says it is running.
+    setSay(
+      !running
+        ? "Starting the camera."
+        : viewOk
+          ? "Good. Stay there."
+          : hint || "Looking for you.",
+      "",
+    );
+    if (running && viewOk && now() - viewOkSince >= 3) go("warmup");
   } else if (state === "warmup") warmupTick();
   else if (state === "scanning") scanTick();
   else if (state === "ready") {

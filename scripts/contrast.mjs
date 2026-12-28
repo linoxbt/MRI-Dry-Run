@@ -1,4 +1,5 @@
 // U4 proof: reads the colours from the app's CSS and prints the contrast of every text pairing.
+// It also reads every font size in the app page: spec section 7 asks for labels of 16 px or more.
 // Usage: node scripts/contrast.mjs
 import { readFileSync } from 'node:fs';
 const css = readFileSync('src/renderer/index.html', 'utf8');
@@ -38,5 +39,13 @@ for (const [fg, bg, where] of pairs) {
   console.log(`${r.toFixed(2).padStart(6)}:1  ${fg} ${v[fg]} on ${bg} ${v[bg]}  (${where})`);
 }
 console.log('Disabled buttons are drawn at 45% opacity and are left out, as WCAG allows for inactive controls.');
-console.log(`RESULT: lowest ${low.toFixed(1)}:1 across ${pairs.length} text pairings`);
-process.exit(low >= 7 ? 0 : 1);
+// Every px font size in the app page's styles and inline styles, with where it is set.
+const sizes = [...css.matchAll(/([^{};\n]*)\{[^}]*?font(?:-size)?:[^;}]*?(\d+)px/g)]
+  .map((m) => ({ px: Number(m[2]), where: m[1].trim() }))
+  .concat([...css.matchAll(/style="[^"]*font(?:-size)?:[^;"]*?(\d+)px/g)].map((m) => ({ px: Number(m[1]), where: 'inline style' })));
+const small = sizes.filter((s) => s.px < 16);
+for (const s of small) console.log(`  too small: ${s.px} px at ${s.where}`);
+const minPx = Math.min(...sizes.map((s) => s.px));
+console.log(`font sizes checked: ${sizes.length}, smallest ${minPx} px`);
+console.log(`RESULT: lowest ${low.toFixed(1)}:1 across ${pairs.length} text pairings, smallest text ${minPx} px`);
+process.exit(low >= 7 && small.length === 0 ? 0 : 1);

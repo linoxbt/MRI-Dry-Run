@@ -1,0 +1,10 @@
+claim: T3
+command: npx tsx scripts/time-rebuild.ts
+at: 2026-12-28T07:18:51.537Z
+commit: a27c7db
+exit: 0
+---
+machine: Intel(R) Xeon(R) Processor @ 2.10GHz, linux, Node v22.24.0
+rebuilds timed: 200 (after 10 warm-up)
+fastest 5.37 ms, median 5.73 ms, slowest 12.47 ms
+RESULT: median 5.7 ms, slowest 12.5 ms of 200 (cloud machine, not Lino's laptop)

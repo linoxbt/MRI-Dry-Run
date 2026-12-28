@@ -8,6 +8,7 @@ import {
 } from '@smartspectra/node-sdk/renderer';
 import { decodeMetrics } from '@smartspectra/node-sdk/messages';
 import type { Sample } from '../../core/trace';
+import { toSample } from './samples';
 
 export interface SignalHandlers {
   chest(s: Sample): void;
@@ -19,7 +20,6 @@ export interface SignalHandlers {
   stream(s: MediaStream): void;
   error(code: number, message: string, retryable: boolean): void;
 }
-const sec = (ts: unknown) => Number(ts) / 1e6; // protobuf int64 can arrive as Long; Number() handles both
 
 export function createSignal(apiKey: string, h: SignalHandlers, withTalking = true) {
   const sdk = new SmartSpectraSDK({
@@ -32,10 +32,14 @@ export function createSignal(apiKey: string, h: SignalHandlers, withTalking = tr
   // One handler per event: registering again replaces the first.
   sdk.on('metrics', (buf) => {
     const m = decodeMetrics(buf);
-    for (const s of m.breathing?.upperTrace ?? [])
-      h.chest({ t: sec(s.timestamp), v: s.value ?? 0 });
-    for (const s of m.breathing?.lowerTrace ?? [])
-      h.belly({ t: sec(s.timestamp), v: s.value ?? 0 });
+    for (const s of m.breathing?.upperTrace ?? []) {
+      const x = toSample(s.timestamp, s.value);
+      if (x) h.chest(x);
+    }
+    for (const s of m.breathing?.lowerTrace ?? []) {
+      const x = toSample(s.timestamp, s.value);
+      if (x) h.belly(x);
+    }
     const r = m.breathing?.rate?.at(-1);
     if (r) h.rate({ bpm: r.value ?? 0, confidence: r.confidence ?? 0, stable: !!r.stable });
     const k = m.face?.talking?.at(-1);

@@ -1,8 +1,12 @@
-# The web page is built locally with `npm run build:web` and deployed as static files.
-# Netlify does not build it, because the desktop dependencies (Electron, the SDK) are not needed.
+# The web page: the landing page and the recorded-session player. No API key, no SDK.
+# Deployed from a local `npm run build:web`, which adds the demo video when web/demo has it.
+# A build from git also works; it has no video file, and the page says where the video is.
 [build]
   publish = "dist-web"
-  command = "echo 'Built locally with npm run build:web'"
+  command = "npm run build:web"
+
+[build.environment]
+  ELECTRON_SKIP_BINARY_DOWNLOAD = "1"
 
 [[headers]]
   for = "/*"
@@ -10,3 +14,11 @@
     X-Content-Type-Options = "nosniff"
     Referrer-Policy = "no-referrer"
     Permissions-Policy = "camera=(), microphone=(), geolocation=()"
+    X-Frame-Options = "DENY"
+    Content-Security-Policy = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+
+# Vite puts a content hash in every file name under assets/, so these never change.
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
