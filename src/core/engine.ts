@@ -1,6 +1,7 @@
 // Scan engine: applies one body shift per collected line, then rebuilds the picture.
 export const N = 256;
 const HALF = N / 2;
+const BITS = Math.log2(N);
 
 const cosT = new Float64Array(HALF),
   sinT = new Float64Array(HALF),
@@ -11,7 +12,7 @@ for (let i = 0; i < HALF; i++) {
 }
 for (let i = 0; i < N; i++) {
   let r = 0;
-  for (let b = 0; b < 8; b++) r |= ((i >> b) & 1) << (7 - b);
+  for (let b = 0; b < BITS; b++) r |= ((i >> b) & 1) << (BITS - 1 - b);
   rev[i] = r;
 }
 const tr = new Float64Array(N),
@@ -54,6 +55,9 @@ export class ScanEngine {
   private readonly kRe: Float64Array;
   private readonly kIm = new Float64Array(N * N);
   private readonly shifts = new Float64Array(N);
+  // Work space for picture(), reused: the scan redraws several times a second.
+  private readonly re = new Float64Array(N * N);
+  private readonly im = new Float64Array(N * N);
   private done = 0;
   constructor(phantom: Float32Array) {
     this.kRe = Float64Array.from(phantom);
@@ -75,8 +79,8 @@ export class ScanEngine {
    * so the live picture answers: "what do I get if I hold still from this moment?"
    */
   picture(nowPx = 0): Float32Array {
-    const re = new Float64Array(N * N),
-      im = new Float64Array(N * N);
+    const re = this.re,
+      im = this.im;
     for (let line = 0; line < N; line++) {
       const ky = line - HALF,
         row = (ky + N) % N;
