@@ -3,7 +3,9 @@
 //   u3  plays the recorded session from the first screen to the compare screen with keys only
 //   p1  counts camera requests before and after the consent button (fake camera)
 //   p3  does a recorded try, presses Save, then lists every file in the app folder
-//   p4  does a recorded try, presses Save, then Delete everything, then counts saved files
+//   p4  does a recorded try, presses Save, then Delete everything (twice: it asks), then counts saved files
+//   b1  presses Esc while the camera is starting, then checks no camera is left running (fake camera)
+//   sec tries to send the window to another page and to open a new window
 // On Linux without a screen, run it under xvfb-run.
 const { _electron } = require('playwright');
 const { readdirSync, statSync } = require('node:fs');
@@ -153,6 +155,7 @@ async function recordedTry(w, keysOnly) {
     }
     const before = walk(saved).length;
     await w.click('#controls button:has-text("Delete everything")');
+    await w.click('#controls button:has-text("Press again to delete")');
     await w.waitForFunction(() => /Deleted \d+ saved file/.test(document.getElementById('sub').textContent));
     log(await w.textContent('#sub'));
     let left = 0;
@@ -168,7 +171,65 @@ async function recordedTry(w, keysOnly) {
     process.exit(before > 0 && left === 0 ? 0 : 1);
   }
 
-  console.error('Usage: node scripts/ui-proof.cjs <u3|p1|p3|p4>');
+  if (mode === 'b1') {
+    const { app, w } = await launch(['--use-fake-device-for-media-stream=fps=30', '--use-fake-ui-for-media-stream']);
+    // Keep every camera stream the page gets, so we can see if one is still running later.
+    await w.addInitScript(() => {
+      window.__streams = [];
+      const md = navigator.mediaDevices;
+      const gum = md.getUserMedia.bind(md);
+      md.getUserMedia = async (c) => {
+        const s = await gum(c);
+        window.__streams.push(s);
+        return s;
+      };
+    });
+    await w.reload();
+    let ok = true;
+    for (const wait of [0, 300, 1500]) {
+      await w.waitForSelector('#controls button:has-text("Start")');
+      await w.click('#controls button:has-text("Start")');
+      await w.check('#agree');
+      await w.click('#camOn');
+      await w.waitForTimeout(wait);
+      await w.keyboard.press('Escape');
+      await w.waitForTimeout(6000); // long enough for a late camera or a late SDK start
+      const r = await w.evaluate(() => ({
+        live: window.__streams.flatMap((s) => s.getTracks()).filter((t) => t.readyState === 'live').length,
+        asked: window.__streams.length,
+        status: document.getElementById('status').textContent,
+        say: document.getElementById('say').textContent,
+      }));
+      log(`Esc ${wait} ms after "Turn on the camera": ${r.live} camera tracks still live (${r.asked} streams so far), header "${r.status}", screen "${r.say}"`);
+      if (r.live !== 0 || !/stopped$/.test(r.status) || !/^Practise/.test(r.say)) ok = false;
+    }
+    await app.close();
+    log(`RESULT: ${ok ? '0 cameras left running after Esc during start-up' : 'a camera or the SDK kept running after Esc'}`);
+    process.exit(ok ? 0 : 1);
+  }
+
+  if (mode === 'sec') {
+    const { app, w } = await launch();
+    const start = w.url();
+    await w.evaluate(() => {
+      location.href = 'https://example.com/';
+    });
+    await w.waitForTimeout(3000);
+    const after = w.url();
+    const opened = await w.evaluate(() => window.open('https://example.com/') === null);
+    const windows = app.windows().length;
+    const key = await w.evaluate(() => window.dryrun.apiKey().then((k) => typeof k));
+    await app.close();
+    log(`page before: ${start.split('#')[0].split('/').slice(-3).join('/')}`);
+    log(`page after trying to go to another site: ${after.split('#')[0].split('/').slice(-3).join('/')}`);
+    log(`window.open refused: ${opened}, windows open: ${windows}`);
+    log(`the app page can still use its bridge: ${key === 'string'}`);
+    const ok = after.split('#')[0] === start.split('#')[0] && opened && windows === 1 && key === 'string';
+    log(`RESULT: ${ok ? 'the window stays on the app page' : 'the window left the app page'}`);
+    process.exit(ok ? 0 : 1);
+  }
+
+  console.error('Usage: node scripts/ui-proof.cjs <u3|p1|p3|p4|b1|sec>');
   process.exit(2);
 })().catch((e) => {
   console.error(`FAILED: ${e.message}`);
