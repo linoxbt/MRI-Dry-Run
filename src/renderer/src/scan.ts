@@ -33,15 +33,22 @@ export class ScanRun {
     breathSize: number,
     readonly holdSeconds: number,
     readonly t0: number,
+    viewOk = true,
   ) {
     this.tracker = new HoldTracker(breathSize);
     engine.begin();
     this.guard.sample(t0); // the 1.5 s silence rule counts from the start of the scan
+    this.guard.validation(viewOk, t0); // a view that is already bad counts from the start too
   }
-  /** Feed one sample of the chosen breathing line. Lines are collected when a sample at or past their time arrives. */
-  sample(s: Sample) {
-    if (s.t < this.t0 || this.done) return;
-    this.guard.sample(s.t);
+  /**
+   * Feed one sample of the chosen breathing line. Lines are collected when a sample at or past
+   * their time arrives. The silence rule uses `arrivedAt`, the wall clock when it came in:
+   * a sample is captured a little before it arrives, and that delay alone is not silence.
+   */
+  sample(s: Sample, arrivedAt: number) {
+    if (this.done) return;
+    this.guard.sample(arrivedAt);
+    if (s.t < this.t0) return;
     this.samples.push(s);
     this.px = this.tracker.push(s);
     if (Math.abs(this.px) > BREATH_PX && Number.isNaN(this.firstBreath))
